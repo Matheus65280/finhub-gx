@@ -11,9 +11,12 @@
    "valor": 72.8,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 16402",
-   "status": "pendente",
+   "status": "emitida",
    "municipio": "VITORIA",
-   "cMun": "3205309"
+   "cMun": "3205309",
+   "dua": "4037137900",
+   "pdf": "dados/gnre-es/pdf/2026-11-30/DUA_4037137900_AFEET08_NF16402.pdf",
+   "emitidaEm": "2026-11-30T01:37:39"
   },
   {
    "nf": "12368",
@@ -25,9 +28,12 @@
    "valor": 66.3,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 12368",
-   "status": "pendente",
+   "status": "emitida",
    "municipio": "VILA VELHA",
-   "cMun": "3205200"
+   "cMun": "3205200",
+   "dua": "4037137908",
+   "pdf": "dados/gnre-es/pdf/2026-11-30/DUA_4037137908_AFEET106_NF12368.pdf",
+   "emitidaEm": "2026-11-30T01:38:37"
   },
   {
    "nf": "1679",
@@ -39,9 +45,12 @@
    "valor": 7.0,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 1679",
-   "status": "pendente",
+   "status": "emitida",
    "municipio": "GUARAPARI",
-   "cMun": "3202405"
+   "cMun": "3202405",
+   "dua": "4037137918",
+   "pdf": "dados/gnre-es/pdf/2026-11-30/DUA_4037137918_AFEET169_NF1679.pdf",
+   "emitidaEm": "2026-11-30T01:39:35"
   },
   {
    "nf": "4415",
@@ -53,9 +62,12 @@
    "valor": 36.4,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 4415",
-   "status": "pendente",
+   "status": "emitida",
    "municipio": "VITORIA",
-   "cMun": "3205309"
+   "cMun": "3205309",
+   "dua": "4037137926",
+   "pdf": "dados/gnre-es/pdf/2026-11-30/DUA_4037137926_AFEET203_NF4415.pdf",
+   "emitidaEm": "2026-11-30T01:40:27"
   },
   {
    "nf": "2772",
@@ -67,9 +79,12 @@
    "valor": 97.5,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 2772",
-   "status": "pendente",
+   "status": "emitida",
    "municipio": "VILA VELHA",
-   "cMun": "3205200"
+   "cMun": "3205200",
+   "dua": "4037137932",
+   "pdf": "dados/gnre-es/pdf/2026-11-30/DUA_4037137932_AFEET204_NF2772.pdf",
+   "emitidaEm": "2026-11-30T01:41:17"
   },
   {
    "nf": "1139",
@@ -81,10 +96,15 @@
    "valor": 234.0,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 1139",
-   "status": "pendente"
+   "status": "emitida",
+   "municipio": "SERRA",
+   "cMun": "3205002",
+   "dua": "4037137940",
+   "pdf": "dados/gnre-es/pdf/2026-11-30/DUA_4037137940_AWK89_NF1139.pdf",
+   "emitidaEm": "2026-11-30T01:42:07"
   }
  ],
  "planilha": "C:\\Users\\GX\\Desktop\\GNRE Diaria\\2026\\11-2026\\30-11\\planilha_contas_a_pagar_gnre_30-11.xls",
- "lidoEm": "2026-11-30T01:33:44",
- "atualizadoEm": "2026-11-30T01:35:42"
+ "lidoEm": "2026-11-30T01:42:08",
+ "atualizadoEm": "2026-11-30T01:42:08"
 }
