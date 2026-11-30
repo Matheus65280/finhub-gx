@@ -76,5 +76,11 @@
   "guias": 0,
   "emitidas": 0,
   "semPlanilha": true
+ },
+ {
+  "data": "2026-11-30",
+  "guias": 6,
+  "emitidas": 0,
+  "semPlanilha": false
  }
 ]

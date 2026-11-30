@@ -1,0 +1,90 @@
+{
+ "data": "2026-11-30",
+ "guias": [
+  {
+   "nf": "16402",
+   "cnpj": "23.473.808/0012-44",
+   "loja": "AFEET 08",
+   "emissao": "2026-11-28",
+   "vencimento": "2026-11-30",
+   "referencia": "11/2026",
+   "valor": 72.8,
+   "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
+   "infoAdicional": "NF 16402",
+   "status": "pendente",
+   "municipio": "VITORIA",
+   "cMun": "3205309"
+  },
+  {
+   "nf": "12368",
+   "cnpj": "10.319.758/0017-08",
+   "loja": "AFEET 106",
+   "emissao": "2026-11-27",
+   "vencimento": "2026-11-30",
+   "referencia": "11/2026",
+   "valor": 66.3,
+   "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
+   "infoAdicional": "NF 12368",
+   "status": "pendente",
+   "municipio": "VILA VELHA",
+   "cMun": "3205200"
+  },
+  {
+   "nf": "1679",
+   "cnpj": "10.319.758/0025-18",
+   "loja": "AFEET 169",
+   "emissao": "2026-11-27",
+   "vencimento": "2026-11-30",
+   "referencia": "11/2026",
+   "valor": 7.0,
+   "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
+   "infoAdicional": "NF 1679",
+   "status": "pendente",
+   "municipio": "GUARAPARI",
+   "cMun": "3202405"
+  },
+  {
+   "nf": "4415",
+   "cnpj": "10.319.758/0023-56",
+   "loja": "AFEET 203",
+   "emissao": "2026-11-29",
+   "vencimento": "2026-11-30",
+   "referencia": "11/2026",
+   "valor": 36.4,
+   "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
+   "infoAdicional": "NF 4415",
+   "status": "pendente",
+   "municipio": "VITORIA",
+   "cMun": "3205309"
+  },
+  {
+   "nf": "2772",
+   "cnpj": "10.319.758/0024-37",
+   "loja": "AFEET 204",
+   "emissao": "2026-11-27",
+   "vencimento": "2026-11-30",
+   "referencia": "11/2026",
+   "valor": 97.5,
+   "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
+   "infoAdicional": "NF 2772",
+   "status": "pendente",
+   "municipio": "VILA VELHA",
+   "cMun": "3205200"
+  },
+  {
+   "nf": "1139",
+   "cnpj": "10.319.758/0026-07",
+   "loja": "AWK 89",
+   "emissao": "2026-11-27",
+   "vencimento": "2026-11-30",
+   "referencia": "11/2026",
+   "valor": 234.0,
+   "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
+   "infoAdicional": "NF 1139",
+   "status": "pendente"
+  }
+ ],
+ "planilha": "C:\\Users\\GX\\Desktop\\GNRE Diaria\\2026\\11-2026\\30-11\\planilha_contas_a_pagar_gnre_30-11.xls",
+ "lidoEm": "2026-11-30T01:33:44",
+ "atualizadoEm": "2026-11-30T01:35:42"
+}
