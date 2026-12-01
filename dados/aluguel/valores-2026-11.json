@@ -1,0 +1,188 @@
+{
+ "mes": "2026-11",
+ "lojas": {
+  "AW12": {
+   "valores": {
+    "nfce": 25418542,
+    "nfe102": 19698452,
+    "nfe108": 1999564,
+    "nfe202": 1953058
+   },
+   "atualizadoEm": "2026-12-01T09:36:11",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AW13": {
+   "valores": {
+    "nfce": 76402658,
+    "nfe102": 34516796,
+    "nfe108": 10160826,
+    "nfe202": 4396168
+   },
+   "atualizadoEm": "2026-12-01T09:36:11",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AW18": {
+   "valores": {
+    "nfce": 43318244,
+    "nfe102": 29920891,
+    "nfe108": 3516709,
+    "nfe202": 2262573
+   },
+   "atualizadoEm": "2026-12-01T09:36:11",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AW40": {
+   "valores": {
+    "nfce": 20537457,
+    "nfe102": 16081428,
+    "nfe108": 2927784,
+    "nfe202": 2311145
+   },
+   "atualizadoEm": "2026-12-01T09:36:11",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AW48": {
+   "valores": {
+    "nfce": 40814182,
+    "nfe102": 14431605,
+    "nfe108": 2584254,
+    "nfe202": 1155575
+   },
+   "atualizadoEm": "2026-12-01T09:36:11",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AW57": {
+   "valores": {
+    "nfce": 25613347,
+    "nfe102": 11878276,
+    "nfe108": 2748419,
+    "nfe202": 1917113
+   },
+   "atualizadoEm": "2026-12-01T09:36:11",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AW63": {
+   "valores": {
+    "nfce": 25259845,
+    "nfe102": 6531933,
+    "nfe108": 4623294,
+    "nfe202": 1383692
+   },
+   "atualizadoEm": "2026-12-01T09:36:11",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AW64": {
+   "valores": {
+    "nfce": 13970491,
+    "nfe102": 5046731,
+    "nfe108": 4143925,
+    "nfe202": 247795
+   },
+   "atualizadoEm": "2026-12-01T09:36:11",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AW65": {
+   "valores": {
+    "nfce": 34329588,
+    "nfe102": 10684028,
+    "nfe108": 2935323,
+    "nfe202": 1241519
+   },
+   "atualizadoEm": "2026-12-01T09:36:11",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AW89": {
+   "valores": {
+    "nfce": 22498965,
+    "nfe102": 9888403,
+    "nfe108": 11457350,
+    "nfe202": 1568398
+   },
+   "atualizadoEm": "2026-12-01T09:36:11",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AW03": {
+   "valores": {
+    "nfce": 19917559,
+    "nfe102": 10318806,
+    "nfe108": 1475942,
+    "nfe202": 1581954
+   },
+   "atualizadoEm": "2026-12-01T09:36:11",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AW16": {
+   "valores": {
+    "nfce": 12406970,
+    "nfe102": 10957534,
+    "nfe108": 1295461,
+    "nfe202": 1036242
+   },
+   "atualizadoEm": "2026-12-01T09:36:11",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AW25": {
+   "valores": {
+    "nfce": 16417974,
+    "nfe102": 9102022,
+    "nfe108": 1309951,
+    "nfe202": 1983656
+   },
+   "atualizadoEm": "2026-12-01T09:36:11",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AW36": {
+   "valores": {
+    "nfce": 28554176,
+    "nfe102": 9730901,
+    "nfe108": 1616411,
+    "nfe202": 1987875
+   },
+   "atualizadoEm": "2026-12-01T09:36:11",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AW53": {
+   "valores": {
+    "nfce": 20230709,
+    "nfe102": 10218516,
+    "nfe108": 1181826,
+    "nfe202": 1643618
+   },
+   "atualizadoEm": "2026-12-01T09:36:11",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AW69": {
+   "valores": {
+    "nfce": 27911553,
+    "nfe102": 10611614,
+    "nfe108": 7743532,
+    "nfe202": 1872227
+   },
+   "atualizadoEm": "2026-12-01T09:36:11",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  }
+ },
+ "coletas": {
+  "AWALK": {
+   "em": "2026-12-01T12:36:11.191Z",
+   "lojas": 16,
+   "erros": []
+  }
+ }
+}
