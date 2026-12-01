@@ -11,9 +11,12 @@
    "valor": 69.5,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 12513",
-   "status": "pendente",
+   "status": "emitida",
    "municipio": "VITORIA",
-   "cMun": "3205309"
+   "cMun": "3205309",
+   "dua": "4037189131",
+   "pdf": "dados/gnre-es/pdf/2026-12-01/DUA_4037189131_AFEET106_NF12513.pdf",
+   "emitidaEm": "2026-12-01T01:37:06"
   },
   {
    "nf": "12531",
@@ -25,9 +28,12 @@
    "valor": 79.3,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 12531",
-   "status": "pendente",
+   "status": "emitida",
    "municipio": "SERRA",
-   "cMun": "3205002"
+   "cMun": "3205002",
+   "dua": "4037189144",
+   "pdf": "dados/gnre-es/pdf/2026-12-01/DUA_4037189144_AFEET106_NF12531.pdf",
+   "emitidaEm": "2026-12-01T01:38:30"
   },
   {
    "nf": "2857",
@@ -39,9 +45,12 @@
    "valor": 23.4,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 2857",
-   "status": "pendente",
+   "status": "emitida",
    "municipio": "VITORIA",
-   "cMun": "3205309"
+   "cMun": "3205309",
+   "dua": "4037189161",
+   "pdf": "dados/gnre-es/pdf/2026-12-01/DUA_4037189161_AFEET204_NF2857.pdf",
+   "emitidaEm": "2026-12-01T01:39:28"
   },
   {
    "nf": "20759",
@@ -53,9 +62,12 @@
    "valor": 91.0,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 20759",
-   "status": "pendente",
+   "status": "emitida",
    "municipio": "VILA VELHA",
-   "cMun": "3205200"
+   "cMun": "3205200",
+   "dua": "4037189169",
+   "pdf": "dados/gnre-es/pdf/2026-12-01/DUA_4037189169_AWK13_NF20759.pdf",
+   "emitidaEm": "2026-12-01T01:40:28"
   },
   {
    "nf": "13365",
@@ -67,9 +79,12 @@
    "valor": 26.0,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 13365",
-   "status": "pendente",
+   "status": "emitida",
    "municipio": "LINHARES",
-   "cMun": "3203205"
+   "cMun": "3203205",
+   "dua": "4037189178",
+   "pdf": "dados/gnre-es/pdf/2026-12-01/DUA_4037189178_AWK40_NF13365.pdf",
+   "emitidaEm": "2026-12-01T01:41:26"
   },
   {
    "nf": "1196",
@@ -81,12 +96,15 @@
    "valor": 46.8,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 1196",
-   "status": "pendente",
+   "status": "emitida",
    "municipio": "CACHOEIRO DE ITAPEMIRIM",
-   "cMun": "3201209"
+   "cMun": "3201209",
+   "dua": "4037189189",
+   "pdf": "dados/gnre-es/pdf/2026-12-01/DUA_4037189189_AWK89_NF1196.pdf",
+   "emitidaEm": "2026-12-01T01:42:20"
   }
  ],
  "planilha": "C:\\Users\\GX\\Desktop\\GNRE Diaria\\2026\\12-2026\\01-12\\planilha_contas_a_pagar_gnre_01-12.xls",
- "lidoEm": "2026-12-01T01:35:44",
- "atualizadoEm": "2026-12-01T01:35:44"
+ "lidoEm": "2026-12-01T01:42:21",
+ "atualizadoEm": "2026-12-01T01:42:21"
 }
