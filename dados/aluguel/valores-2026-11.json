@@ -176,11 +176,192 @@
    "atualizadoEm": "2026-12-01T09:36:11",
    "atualizadoPor": "Coleta UPDi",
    "fonte": "UPDi"
+  },
+  "AF09": {
+   "valores": {
+    "nfce": 36239140,
+    "nfe102": 26518823,
+    "nfe108": 8669799,
+    "nfe202": 3338616
+   },
+   "atualizadoEm": "2026-12-01T10:19:58",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AF49": {
+   "valores": {
+    "nfce": 22811412,
+    "nfe102": 16326525,
+    "nfe108": 2116166,
+    "nfe202": 1527209
+   },
+   "atualizadoEm": "2026-12-01T10:19:58",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AF76": {
+   "valores": {
+    "nfce": 12784468,
+    "nfe102": 18421776,
+    "nfe108": 5337776,
+    "nfe202": 1523189
+   },
+   "atualizadoEm": "2026-12-01T10:19:58",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AF90": {
+   "valores": {
+    "nfce": 43871291,
+    "nfe102": 18671949,
+    "nfe108": 5883652,
+    "nfe202": 3416540
+   },
+   "atualizadoEm": "2026-12-01T10:19:58",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AF106": {
+   "valores": {
+    "nfce": 14692138,
+    "nfe102": 24386939,
+    "nfe108": 25486214,
+    "nfe202": 4424178
+   },
+   "atualizadoEm": "2026-12-01T10:19:58",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AF166": {
+   "valores": {
+    "nfce": 23555470,
+    "nfe102": 12459897,
+    "nfe108": 4295421,
+    "nfe202": 1121976
+   },
+   "atualizadoEm": "2026-12-01T10:19:58",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AF169": {
+   "valores": {
+    "nfce": 20367261,
+    "nfe102": 13757158,
+    "nfe108": 12875172,
+    "nfe202": 2667876
+   },
+   "atualizadoEm": "2026-12-01T10:19:58",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AF188": {
+   "valores": {
+    "nfce": 57713081,
+    "nfe102": 10930008,
+    "nfe108": 22555513,
+    "nfe202": 3857237
+   },
+   "atualizadoEm": "2026-12-01T10:19:58",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AF203": {
+   "valores": {
+    "nfce": 37377200,
+    "nfe102": 15269863,
+    "nfe108": 11146442,
+    "nfe202": 2434507
+   },
+   "atualizadoEm": "2026-12-01T10:19:58",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AF204": {
+   "valores": {
+    "nfce": 52501162,
+    "nfe102": 13204956,
+    "nfe108": 9820881,
+    "nfe202": 1964300
+   },
+   "atualizadoEm": "2026-12-01T10:19:58",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AF08": {
+   "valores": {
+    "nfce": 35386027,
+    "nfe102": 17328418,
+    "nfe108": 5629797,
+    "nfe202": 2621934
+   },
+   "atualizadoEm": "2026-12-01T10:19:58",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AF27": {
+   "valores": {
+    "nfce": 14051913,
+    "nfe102": 18995671,
+    "nfe108": 6721276,
+    "nfe202": 2512277
+   },
+   "atualizadoEm": "2026-12-01T10:19:58",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AF43": {
+   "valores": {
+    "nfce": 27475604,
+    "nfe102": 21605149,
+    "nfe108": 5533964,
+    "nfe202": 2599241
+   },
+   "atualizadoEm": "2026-12-01T10:19:58",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AF93": {
+   "valores": {
+    "nfce": 26907160,
+    "nfe102": 12505929,
+    "nfe108": 2729789,
+    "nfe202": 1240020
+   },
+   "atualizadoEm": "2026-12-01T10:19:58",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AF126": {
+   "valores": {
+    "nfce": 18383396,
+    "nfe102": 7341445,
+    "nfe108": 6914633,
+    "nfe202": 3749017
+   },
+   "atualizadoEm": "2026-12-01T10:19:58",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
+  },
+  "AF163": {
+   "valores": {
+    "nfce": 16995228,
+    "nfe102": 9790815,
+    "nfe108": 1838484,
+    "nfe202": 1362974
+   },
+   "atualizadoEm": "2026-12-01T10:19:58",
+   "atualizadoPor": "Coleta UPDi",
+   "fonte": "UPDi"
   }
  },
  "coletas": {
   "AWALK": {
    "em": "2026-12-01T12:36:11.191Z",
+   "lojas": 16,
+   "erros": []
+  },
+  "AFEET": {
+   "em": "2026-12-01T13:19:56.742Z",
    "lojas": 16,
    "erros": []
   }
