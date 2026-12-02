@@ -11,7 +11,12 @@
    "valor": 14.95,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 1790",
-   "status": "pendente"
+   "status": "emitida",
+   "municipio": "CARIACICA",
+   "cMun": "3201308",
+   "dua": "4037227952",
+   "pdf": "dados/gnre-es/pdf/2026-12-02/DUA_4037227952_AFEET169_NF1790.pdf",
+   "emitidaEm": "2026-12-02T01:38:38"
   },
   {
    "nf": "20833",
@@ -23,7 +28,12 @@
    "valor": 50.7,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 20833",
-   "status": "pendente"
+   "status": "emitida",
+   "municipio": "COLATINA",
+   "cMun": "3201506",
+   "dua": "4037228116",
+   "pdf": "dados/gnre-es/pdf/2026-12-02/DUA_4037228116_AWK13_NF20833.pdf",
+   "emitidaEm": "2026-12-02T01:39:56"
   },
   {
    "nf": "13399",
@@ -35,7 +45,12 @@
    "valor": 66.3,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 13399",
-   "status": "pendente"
+   "status": "emitida",
+   "municipio": "VILA VELHA",
+   "cMun": "3205200",
+   "dua": "4037228287",
+   "pdf": "dados/gnre-es/pdf/2026-12-02/DUA_4037228287_AWK40_NF13399.pdf",
+   "emitidaEm": "2026-12-02T01:41:09"
   },
   {
    "nf": "10851",
@@ -47,7 +62,12 @@
    "valor": 20.8,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 10851",
-   "status": "pendente"
+   "status": "emitida",
+   "municipio": "SERRA",
+   "cMun": "3205002",
+   "dua": "4037228442",
+   "pdf": "dados/gnre-es/pdf/2026-12-02/DUA_4037228442_AWK57_NF10851.pdf",
+   "emitidaEm": "2026-12-02T01:42:19"
   },
   {
    "nf": "10991",
@@ -59,10 +79,15 @@
    "valor": 53.3,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 10991",
-   "status": "pendente"
+   "status": "emitida",
+   "municipio": "VITORIA",
+   "cMun": "3205309",
+   "dua": "4037228612",
+   "pdf": "dados/gnre-es/pdf/2026-12-02/DUA_4037228612_AWK69_NF10991.pdf",
+   "emitidaEm": "2026-12-02T01:43:23"
   }
  ],
  "planilha": "C:\\Users\\GX\\Desktop\\GNRE Diaria\\2026\\12-2026\\02-12\\planilha_contas_a_pagar_gnre_02-12.xls",
- "lidoEm": "2026-12-02T01:33:21",
- "atualizadoEm": "2026-12-02T01:33:21"
+ "lidoEm": "2026-12-02T01:43:24",
+ "atualizadoEm": "2026-12-02T01:43:24"
 }
