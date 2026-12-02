@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-02T11:46:12-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-02T11:56:59-03:00";</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FinHub GX</title>
@@ -2295,6 +2295,16 @@ function irInicio(){ const u=getUser(); if(u && USERS.includes(u)) enter(u); els
 
 renderUsers();
 irInicio();
+
+// Painel FinHub da área de trabalho (servidor/painel_desktop.py): abre um módulo pelo endereço
+// (#faturamento, #f360, #automacoes, #encontro, #gnre-es, #aluguel) ou por aviso do painel. Só navegação.
+const PAINEL_MODULOS = { faturamento:()=>abrirFaturamento(), f360:()=>abrirConfF360(), automacoes:()=>abrirAutomacoes(),
+  encontro:()=>abrirEncontro(), 'gnre-es':()=>abrirGnreEs(), aluguel:()=>abrirAluguel() };
+function abrirPeloEndereco(){ const f = PAINEL_MODULOS[location.hash.slice(1)]; const u = getUser(); if (f && u && USERS.includes(u)) f(); }
+abrirPeloEndereco();
+window.addEventListener('hashchange', abrirPeloEndereco);
+try { new BroadcastChannel('finhub-painel').onmessage = e => { const m = e.data && e.data.abrir;
+  if (m && PAINEL_MODULOS[m]) { if (location.hash === '#' + m) abrirPeloEndereco(); else location.hash = m; } }; } catch(e) {}
 </script>
 <script>
 /* Modo diurno (Corporate Light) / noturno (Premier Dark). O portal SEMPRE abre no diurno;
