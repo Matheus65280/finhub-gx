@@ -97,8 +97,8 @@
  },
  {
   "data": "2026-12-03",
-  "guias": 0,
+  "guias": 2,
   "emitidas": 0,
-  "semPlanilha": true
+  "semPlanilha": false
  }
 ]

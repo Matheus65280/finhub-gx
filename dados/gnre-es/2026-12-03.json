@@ -1,6 +1,32 @@
 {
  "data": "2026-12-03",
- "guias": [],
- "semPlanilha": true,
- "atualizadoEm": "2026-12-03T02:04:35"
+ "guias": [
+  {
+   "nf": "1869",
+   "cnpj": "10.319.758/0025-18",
+   "loja": "AFEET 169",
+   "emissao": "2026-12-02",
+   "vencimento": "2026-12-03",
+   "referencia": "12/2026",
+   "valor": 130.0,
+   "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
+   "infoAdicional": "NF 1869",
+   "status": "pendente"
+  },
+  {
+   "nf": "6219",
+   "cnpj": "10.319.758/0009-06",
+   "loja": "AWK 63",
+   "emissao": "2026-12-02",
+   "vencimento": "2026-12-03",
+   "referencia": "12/2026",
+   "valor": 72.8,
+   "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
+   "infoAdicional": "NF 6219",
+   "status": "pendente"
+  }
+ ],
+ "atualizadoEm": "2026-12-03T10:19:43",
+ "planilha": "C:\\Users\\GX\\Desktop\\02 Financeiro\\GNRE Diaria\\2026\\12-2026\\03-12\\planilha_contas_a_pagar_gnre_03-12.xls",
+ "lidoEm": "2026-12-03T10:19:43"
 }
