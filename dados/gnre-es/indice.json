@@ -94,5 +94,11 @@
   "guias": 5,
   "emitidas": 5,
   "semPlanilha": false
+ },
+ {
+  "data": "2026-12-03",
+  "guias": 0,
+  "emitidas": 0,
+  "semPlanilha": true
  }
 ]
