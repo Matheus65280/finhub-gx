@@ -11,9 +11,12 @@
    "valor": 130.0,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 1869",
-   "status": "pendente",
+   "status": "emitida",
    "municipio": "PONTO BELO",
-   "cMun": "3204252"
+   "cMun": "3204252",
+   "dua": "4037321215",
+   "pdf": "dados/gnre-es/pdf/2026-12-03/DUA_4037321215_AFEET169_NF1869.pdf",
+   "emitidaEm": "2026-12-03T10:49:08"
   },
   {
    "nf": "6219",
@@ -25,10 +28,15 @@
    "valor": 72.8,
    "servico": "ICMS - Substituição Tributária - Contribuintes sediados fora do ES (1376)",
    "infoAdicional": "NF 6219",
-   "status": "pendente"
+   "status": "emitida",
+   "municipio": "SERRA",
+   "cMun": "3205002",
+   "dua": "4037321370",
+   "pdf": "dados/gnre-es/pdf/2026-12-03/DUA_4037321370_AWK63_NF6219.pdf",
+   "emitidaEm": "2026-12-03T10:53:03"
   }
  ],
- "atualizadoEm": "2026-12-03T10:45:50",
+ "atualizadoEm": "2026-12-03T10:54:53",
  "planilha": "C:\\Users\\GX\\Desktop\\02 Financeiro\\GNRE Diaria\\2026\\12-2026\\03-12\\planilha_contas_a_pagar_gnre_03-12.xls",
- "lidoEm": "2026-12-03T10:43:13"
+ "lidoEm": "2026-12-03T10:54:53"
 }
