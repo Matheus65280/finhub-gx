@@ -103,8 +103,8 @@
  },
  {
   "data": "2026-12-04",
-  "guias": 0,
+  "guias": 1,
   "emitidas": 0,
-  "semPlanilha": true
+  "semPlanilha": false
  }
 ]
