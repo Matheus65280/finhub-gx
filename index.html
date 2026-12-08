@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-08T15:38:25-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-08T16:11:39-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -703,6 +703,28 @@ html.intro .marca{visibility:hidden}
 .btn.al-imp{display:inline-flex;align-items:center;gap:8px}
 .btn.al-imp svg{width:17px;height:17px}
 .lojatopo .btn.al-imp{margin-top:6px}
+/* GNRE diária: arquivos CNAB + prévia do e-mail */
+.gd-painel{background:var(--gx-surface);border:1px solid var(--gx-border);border-radius:var(--gx-radius-lg,16px);padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.gd-painel h2{margin:0;font-size:20px;font-weight:700}
+.gd-painel p{margin:4px 0 0;color:var(--gx-muted);font-size:14px}
+.gd-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:14px}
+.gd-topo .btn{min-height:42px}
+.gd-arqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.gd-arq{border:1px solid var(--gx-border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px;background:var(--gx-surface)}
+.gd-arq-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.gd-txt{font-weight:700;font-size:15px}.gd-emp{font-size:12px;color:var(--gx-muted)}
+.gd-vl{font-size:22px;font-weight:700;margin-top:4px}.gd-q{font-size:12.5px;color:var(--gx-muted)}
+.gd-baixar{margin-top:auto;font-size:13px}
+.gd-q{margin-bottom:10px}
+.gd-painel .btn[disabled]{opacity:.55;cursor:not-allowed}
+.gd-cfg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px!important;font-size:13px!important}
+.gd-msg{border:1px solid var(--gx-border);border-radius:12px;overflow:hidden}
+.gd-cab{background:var(--gx-bg);padding:12px 16px;display:flex;flex-direction:column;gap:3px;font-size:13.5px;border-bottom:1px solid var(--gx-border)}
+.gd-cab span{display:inline-block;min-width:62px;color:var(--gx-muted);font-size:12.5px}
+.gd-anexos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.gd-anexos span{min-width:0;padding:3px 10px;border:1px solid var(--gx-border);border-radius:999px;background:var(--gx-surface);color:var(--gx-text);font-size:12px;font-weight:600}
+.gd-corpo{padding:16px;font-size:14px;line-height:1.55}
+.gd-corpo small{color:var(--gx-muted)}
 /* Aluguel complementar: caixinha "Boleto impresso" */
 .al-card{position:relative;display:flex;flex-direction:column}
 .al-card .store{flex:1}
@@ -1015,6 +1037,7 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
     <button class="voltar" type="button" onclick="szSair()">‹ Voltar aos módulos</button>
     <h1>Status SEFAZ / GNRE</h1>
     <p class="sub">Situação da geração e transmissão de GNRE nas 25 UFs pagas por GNRE (SP vai por DARE-SP e ES por DUA). Checagem real a cada minuto, mesmo com esta página fechada; a tela atualiza sozinha.</p>
+    <div id="szCasa"><div id="szBloco">
     <div id="szResumo" aria-live="polite"></div>
     <div id="szReenvio" aria-live="polite"></div>
     <div id="szConf"></div>
@@ -1036,6 +1059,16 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
         <li><b>Limitações:</b> a consulta da GNRE pelo webservice exige o certificado digital da empresa e não é usada; UF sem envio recente depende só do teste de conexão e do quadro da NF-e; o resultado do UPDI vale para as transmissões feitas neste computador.</li>
       </ul>
     </details>
+    </div></div>
+  </section>
+
+  <section class="screen" id="screenGnre">
+    <button class="voltar" type="button" onclick="szSair()">‹ Voltar aos módulos</button>
+    <h1>GNRE diária</h1>
+    <p class="sub">Arquivos CNAB do dia, e-mail para o Rodrigo e toda a situação da SEFAZ e das guias, numa tela só. Atualiza sozinha.</p>
+    <div id="gdArquivos"></div>
+    <div id="gdEmail"></div>
+    <div id="gdSlot"></div>
   </section>
 
   <section class="screen" id="screenConfF360">
@@ -1258,7 +1291,7 @@ const USERS = ["VIVIAN","MATHEUS","BRUNO","LEANDRO","LEONARDO XAMBRE","JUNIOR XA
 
 // Para liberar um módulo: troque locked:true por locked:false.
 const MODULES = [
-  { id:"gnre-diaria",          title:"Gerar GNRE diária",     locked:true, icon:"doc" },
+  { id:"gnre-diaria",          title:"GNRE diária",           locked:false, soLocal:true, icon:"doc", abrir:()=>abrirGnreDiaria() },
   { id:"gnre-es",              title:"Gerar GNRE ES",         locked:false, icon:"doc", abrir:()=>abrirGnreEs() },
   { id:"dare-sp",              title:"Gerar DARE-SP (GNRE)",  locked:false, icon:"doc", abrir:()=>abrirDareSp() },
   { id:"notas-fora-sp",        title:"Notas lojas fora de SP", locked:false, icon:"print", abrir:()=>abrirNotasForaSp() },
@@ -2130,15 +2163,19 @@ const SZ = { dados:null, filtro:'todas', mais:false, busca:'', timer:null, relog
 const SZ_EST = { normal:{t:'Normal', i:'✓'}, instavel:{t:'Instável', i:'!'}, fora:{t:'Fora do ar', i:'✕'}, semdados:{t:'Sem dados', i:'–'} };
 const szChip = e => `<span class="sz-est ${e}"><i aria-hidden="true">${SZ_EST[e].i}</i>${SZ_EST[e].t}</span>`;
 const szHora = s => s ? new Date(s).toLocaleTimeString('pt-BR') : '–';
-async function abrirSefaz(){
-  show('screenSefaz'); window.scrollTo(0,0);
+// O conteúdo (szBloco) é um só: vai para a tela Status SEFAZ ou para a GNRE diária, conforme a que abrir.
+const szAtiva = () => { const t = $('szBloco').closest('.screen'); return !!t && t.classList.contains('active'); };
+async function abrirSefaz(destino){
+  const tela = destino === 'gnre' ? 'screenGnre' : 'screenSefaz';
+  (destino === 'gnre' ? $('gdSlot') : $('szCasa')).appendChild($('szBloco'));
+  show(tela); window.scrollTo(0,0);
   if (!SZ.dados) $('szGrade').innerHTML = '<div class="vazio">Checando a SEFAZ…</div>';
   $('szBusca').oninput = e => { SZ.busca = e.target.value.trim().toLowerCase(); szGrade(); };
   $('szMais').onchange = e => { SZ.mais = e.target.checked; szGrade(); };
   clearInterval(SZ.timer); clearInterval(SZ.relogio);
   await szAtualizar();
-  SZ.timer = setInterval(() => { if ($('screenSefaz').classList.contains('active')) szAtualizar(); else clearInterval(SZ.timer); }, 30e3);
-  SZ.relogio = setInterval(() => { if ($('screenSefaz').classList.contains('active')) szIdade(); else clearInterval(SZ.relogio); }, 1e3);
+  SZ.timer = setInterval(() => { if (szAtiva()) szAtualizar(); else clearInterval(SZ.timer); }, 30e3);
+  SZ.relogio = setInterval(() => { if (szAtiva()) szIdade(); else clearInterval(SZ.relogio); }, 1e3);
 }
 function szSair(){ clearInterval(SZ.timer); clearInterval(SZ.relogio); irInicio(); }
 async function szAtualizar(){
@@ -2186,6 +2223,51 @@ function szRender(){
     .map(([k,t]) => `<button type="button" data-f="${k}" aria-pressed="${SZ.filtro===k}">${t} (${conta(k)})</button>`).join('');
   $('szFiltro').querySelectorAll('button').forEach(b => b.onclick = () => { SZ.filtro = b.dataset.f; szRender(); });
   szGrade(); szDias();
+  if ($('screenGnre').classList.contains('active')) gdRender();
+}
+
+/* ================= GNRE DIÁRIA (08/12/2026) =================
+   Usa os dados do Status SEFAZ (conferência por arquivo CNAB). Os botões "Gerar guias disponíveis" e
+   "Enviar e-mail" ainda NÃO estão configurados (pedido do usuário): só mostram o que vai acontecer. */
+const GD_ARQ = { 'AFEET XAMBRE':{txt:'AF09.TXT', emp:'Xambre', m:'AF'}, 'AWALK XAMBRE':{txt:'AW09.TXT', emp:'Xambre', m:'AW'},
+                 'AFEET MACCA':{txt:'AFMACCA.TXT', emp:'Macca', m:'AF'}, 'AWALK MACCA':{txt:'AWMACCA.TXT', emp:'Macca', m:'AW'} };
+const GD_ORDEM = ['AFEET XAMBRE','AWALK XAMBRE','AFEET MACCA','AWALK MACCA'];
+function abrirGnreDiaria(){ $('gdArquivos').innerHTML = '<div class="vazio">Carregando as guias do dia…</div>'; $('gdEmail').innerHTML = ''; return abrirSefaz('gnre'); }
+const gdBRL = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const gdDM = iso => iso ? iso.slice(8,10) + '/' + iso.slice(5,7) : '';
+function gdRender(){
+  const c = SZ.dados && SZ.dados.conferencia;
+  if (!c || !c.existe) { $('gdArquivos').innerHTML = `<div class="vazio">${c && c.erro ? `Não consegui ler a planilha de GNRE: ${esc(c.erro)}` : 'Nenhuma planilha de GNRE encontrada para hoje.'}</div>`; $('gdEmail').innerHTML = ''; return; }
+  const arqs = Object.fromEntries((c.arquivos||[]).map(a => [a.nome, a]));
+  const lista = GD_ORDEM.map(n => ({ nome:n, ...GD_ARQ[n], ...(arqs[n] || { qtd:0, total:0, prontasQtd:0, prontasValor:0, faltamQtd:0, faltamValor:0 }) }));
+  const prontas = lista.reduce((s,a) => s + a.prontasQtd, 0), faltam = lista.reduce((s,a) => s + a.faltamQtd, 0);
+  const emCfg = '<span class="sz-est semdados"><i aria-hidden="true">…</i>Em configuração</span>';
+  $('gdArquivos').innerHTML = `<section class="gd-painel" aria-labelledby="gdArqT">
+    <div class="gd-topo"><div><h2 id="gdArqT">Arquivos CNAB · planilha de ${gdDM(c.dia)}</h2>
+      <p><b>${prontas} guia${prontas===1?'':'s'} disponíve${prontas===1?'l':'is'}</b> para o arquivo${faltam ? ` · ${faltam} ainda sem guia (ficam de fora e entram num próximo arquivo)` : ' · todas as guias do dia estão disponíveis'}.</p></div>
+      <button class="btn pri2" type="button" disabled aria-describedby="gdCfgTxt">Gerar guias disponíveis</button></div>
+    <div class="gd-arqs">${lista.map(a => `<div class="gd-arq">
+      <div class="gd-arq-cab"><span class="gd-txt">${a.txt}</span><span class="gd-emp">${a.emp} · ${a.m==='AF'?'Authentic Feet':'Artwalk'}</span></div>
+      <b class="gd-vl">${gdBRL(a.prontasValor)}</b>
+      <span class="gd-q">${a.prontasQtd} de ${a.qtd} guia${a.qtd===1?'':'s'} disponíve${a.prontasQtd===1?'l':'is'}${a.faltamQtd ? ` · fora: ${gdBRL(a.faltamValor)}` : ''}</span>
+      <button class="btn gd-baixar" type="button" disabled title="O arquivo aparece aqui depois de gerado">Baixar ${a.txt}</button>
+    </div>`).join('')}</div>
+    <p class="gd-cfg" id="gdCfgTxt">${emCfg} Os botões ainda não estão ligados: a geração do CNAB no UPDi e o envio do e-mail serão configurados no próximo passo.</p>
+  </section>`;
+  // Prévia do e-mail no padrão de 07/12/2026 (valores = guias que entram nos arquivos)
+  const soma = (emp, m) => lista.filter(a => a.emp===emp && (!m || a.m===m)).reduce((s,a) => s + a.prontasValor, 0);
+  const de = gdDM(c.emissaoDe || c.desde), ate = gdDM(c.emissaoAte || c.emissaoDe || c.desde);
+  const periodo = de && ate && de !== ate ? `ao dia ${de} a ${ate}` : `ao dia ${ate || de}`;
+  const h = new Date().getHours(), saud = h < 12 ? 'bom dia!' : h < 18 ? 'boa tarde!' : 'boa noite!';
+  $('gdEmail').innerHTML = `<section class="gd-painel" aria-labelledby="gdMailT">
+    <div class="gd-topo"><div><h2 id="gdMailT">E-mail para o Rodrigo</h2><p>Mesmo padrão do e-mail de 07/12, com os 4 arquivos anexos. Prévia com os valores de agora:</p></div>
+      <button class="btn pri2" type="button" disabled aria-describedby="gdCfgTxt">Enviar e-mail dos arquivos para o Rodrigo</button></div>
+    <div class="gd-msg">
+      <div class="gd-cab"><div><span>Assunto</span><b>GNRE ${gdDM(c.dia)}</b></div><div><span>Para</span>Rodrigo - Grupo Xambre</div><div><span>Cc</span>Vivian</div>
+        <div class="gd-anexos">${lista.map(a => `<span>${a.txt}</span>`).join('')}</div></div>
+      <div class="gd-corpo">Rodrigo, ${saud}<br><br>Seguem as informações do GNRE referente ${periodo}:<br><br>GNRE Xambre:<br><br>AF: ${gdBRL(soma('Xambre','AF'))}<br>AW: ${gdBRL(soma('Xambre','AW'))}<br>Total: ${gdBRL(soma('Xambre'))}<br><br>GNRE Macca:<br>AF: ${gdBRL(soma('Macca','AF'))}<br>AW: ${gdBRL(soma('Macca','AW'))}<br>Total: ${gdBRL(soma('Macca'))}<br><br>At.te<br><small>+ sua assinatura do Outlook</small></div>
+    </div>
+  </section>`;
 }
 function szReenvio(){
   const rv = SZ.dados.reenvio; if (!rv) { $('szReenvio').innerHTML = ''; return; }
@@ -2933,7 +3015,7 @@ irInicio();
 // Painel FinHub da área de trabalho (servidor/painel_desktop.py): abre um módulo pelo endereço
 // (#faturamento, #f360, #automacoes, #encontro, #gnre-es, #aluguel, #status-sefaz) ou por aviso do painel. Só navegação.
 const PAINEL_MODULOS = { faturamento:()=>abrirFaturamento(), f360:()=>abrirConfF360(), automacoes:()=>abrirAutomacoes(),
-  encontro:()=>abrirEncontro(), 'gnre-es':()=>abrirGnreEs(), aluguel:()=>abrirAluguel(), 'status-sefaz':()=>abrirSefaz() };
+  encontro:()=>abrirEncontro(), 'gnre-es':()=>abrirGnreEs(), aluguel:()=>abrirAluguel(), 'status-sefaz':()=>abrirSefaz(), 'gnre-diaria':()=>abrirGnreDiaria() };
 function abrirPeloEndereco(){ const f = PAINEL_MODULOS[location.hash.slice(1)]; const u = getUser(); if (f && u && USERS.includes(u)) f(); }
 abrirPeloEndereco();
 window.addEventListener('hashchange', abrirPeloEndereco);
