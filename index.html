@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-08T16:11:39-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-08T16:16:19-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1122,7 +1122,8 @@ const OL = { url:null, token:null, usuario:null, master:false };
 const OL_COMUNS = [['GET',/^\/encontro$/],['GET',/^\/encontro\/planilha\/[\w-]+$/],
   ['POST',/^\/encontro\/(lancamento|excluir|planilha|planilha\/ler|planilha\/confirmar)$/],['POST',/^\/aluguel\/(config|valores|boleto)$/],['GET',/^\/notas$/]];
 const olRota = url => String(url).replace(/^https?:\/\/[^/]+:8766/, '');
-const olPode = (met, url) => !!(OL.token && OL.url) && (OL.master || OL_COMUNS.some(([m, rx]) => m === met && rx.test(olRota(url).split('?')[0])));
+const olTudo = () => !!OL.token && ['MATHEUS','VIVIAN'].includes(OL.usuario);   // Vivian liberada em 08/12/2026
+const olPode = (met, url) => !!(OL.token && OL.url) && (olTudo() || OL_COMUNS.some(([m, rx]) => m === met && rx.test(olRota(url).split('?')[0])));
 let olPronto = Promise.resolve();
 if (ONLINE) {
   try { Object.assign(OL, JSON.parse(localStorage.getItem('finhub-online') || '{}'), { url:null }); } catch(e) {}
@@ -1189,7 +1190,7 @@ if (ONLINE) {
     if (!el) return;
     const href = el.getAttribute('href') || '';
     if (/:8766/.test(href) && olPode('GET', href)) { e.preventDefault(); e.stopImmediatePropagation(); window.open(href, '_blank'); return; }
-    if (el.classList.contains('imp') && OL.master && OL.token) return;
+    if (el.classList.contains('imp') && olTudo()) return;
     if (el.classList.contains('imp') || /:8766|\.pdf(\?|$)|\/pdf\//i.test(href)) { e.preventDefault(); e.stopImmediatePropagation(); avisoOnline(); }
   }, true);
   document.addEventListener('DOMContentLoaded', () => {
@@ -1336,7 +1337,7 @@ function renderUsers(){
 }
 
 function renderModules(){
-  $('modules').innerHTML = MODULES.filter(m => !m.soMatheus || getUser() === 'MATHEUS').map(m=>{ const loc = m.locked || (ONLINE && m.soLocal && !(OL.token && OL.master)); return `
+  $('modules').innerHTML = MODULES.filter(m => !m.soMatheus || getUser() === 'MATHEUS').map(m=>{ const loc = m.locked || (ONLINE && m.soLocal && !olTudo()); return `
     <button class="tile ${loc?'locked':''}" data-id="${m.id}" ${loc?'disabled aria-disabled="true"':''}>
       ${loc?`<span class="cad" title="Bloqueado">${ICONS.lock}</span>`:''}
       <span class="ic">${ICONS[m.icon]||ICONS.doc}</span>
