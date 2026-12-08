@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-08T16:26:09-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-08T16:52:20-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -717,6 +717,24 @@ html.intro .marca{visibility:hidden}
 .gd-baixar{margin-top:auto;font-size:13px}
 .gd-q{margin-bottom:10px}
 .gd-painel .btn[disabled]{opacity:.55;cursor:not-allowed}
+.gd-gerados{display:flex;flex-direction:column;gap:6px;margin-top:auto}
+a.gd-baixar{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;text-decoration:none;justify-content:center;text-align:center}
+a.gd-baixar svg{width:16px;height:16px}
+a.gd-baixar small{flex-basis:100%;font-weight:500;font-size:11.5px;color:var(--gx-muted)}
+.gd-ainda{margin-top:auto;font-size:12.5px;color:var(--gx-muted);border:1px dashed var(--gx-border);border-radius:10px;padding:8px;text-align:center}
+.gd-sit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 14px!important;font-size:13.5px!important;color:var(--gx-text)!important}
+.gd-alerta{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid #FEDF89;background:#FFFAEB;border-radius:12px;color:var(--gx-text)}
+.gd-alerta b{display:block;color:var(--gx-warning);font-size:15px;margin-bottom:2px}
+.gd-alerta span:not(.gd-alerta-ico){font-size:13.5px}
+.gd-alerta-ico{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gx-warning);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+:root[data-theme="dark"] .gd-alerta{background:rgba(180,83,9,.18);border-color:rgba(251,191,36,.45)}
+:root[data-theme="dark"] .gd-alerta b{color:#FBBF24}
+.gd-pend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+.gd-pend li{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 12px;align-items:center;padding:8px 10px;border:1px solid var(--gx-border);border-radius:10px;font-size:13.5px}
+.gd-pend li span:nth-child(2){color:var(--gx-muted)}
+.gd-pend-arq{font-size:12px;font-weight:600;color:var(--gx-muted)}
+.gd-dlg-txt{margin:0;font-size:14px}
+@media (max-width:767px){.gd-pend li{grid-template-columns:auto 1fr}.gd-pend li .sz-est,.gd-pend-arq{justify-self:start}}
 .gd-cfg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px!important;font-size:13px!important}
 .gd-msg{border:1px solid var(--gx-border);border-radius:12px;overflow:hidden}
 .gd-cab{background:var(--gx-bg);padding:12px 16px;display:flex;flex-direction:column;gap:3px;font-size:13.5px;border-bottom:1px solid var(--gx-border)}
@@ -1075,6 +1093,11 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
     <h2 class="sec">Últimas conferências</h2>
     <div id="cfHist"></div>
   </section>
+  <dialog class="cfg gd-dlg" id="gdDlg" aria-labelledby="gdDlgT">
+    <div class="dh"><h2 id="gdDlgT">Gerar guias disponíveis</h2><button type="button" aria-label="Fechar" onclick="this.closest('dialog').close()">×</button></div>
+    <div class="db" id="gdDlgCorpo"></div>
+    <div class="df"><span class="erro" id="gdDlgErro" role="alert"></span><button class="btn" type="button" onclick="this.closest('dialog').close()">Cancelar</button><button class="btn pri2" type="button" id="gdDlgOk">Gerar arquivos</button></div>
+  </dialog>
   <dialog class="cfg" id="aDlg">
     <form method="dialog" id="aForm">
       <div class="dh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><h2 id="aDlgTit">Configuração</h2><button type="button" id="aDlgX" aria-label="Fechar">×</button></div>
@@ -2216,8 +2239,64 @@ function szRender(){
 }
 
 /* ================= GNRE DIÁRIA (08/12/2026) =================
-   Usa os dados do Status SEFAZ (conferência por arquivo CNAB). Os botões "Gerar guias disponíveis" e
-   "Enviar e-mail" ainda NÃO estão configurados (pedido do usuário): só mostram o que vai acontecer. */
+   Usa os dados do Status SEFAZ (conferência por arquivo CNAB). "Gerar guias disponíveis" fica sempre ligado
+   (pedido do usuário): gera no UPDi o CNAB com o que estiver disponível; se faltar guia, avisa antes com a lista
+   das pendentes. Receptor: POST /gnre/gerar, GET /gnre/arquivos, GET /gnre/baixar/<dia>/<hora>/<nome>
+   (servidor/gnre_cnab.py). "Enviar e-mail" ainda NÃO está configurado. */
+const GD = { arqs:null, polling:null };
+const GD_MACCA = { AF:[8,27,43,93,126,163], AW:[3,16,25,36,53,69] };
+const gdHM = h => h ? h.slice(0,2) + ':' + h.slice(2,4) : '';
+function gdArqDaGuia(loja){
+  const m = /^(AFEET|AWK|AWALK)\s*0*(\d+)/i.exec(loja || ''); if (!m) return '';
+  const ma = /^AF/i.test(m[1]) ? 'AF' : 'AW', mac = GD_MACCA[ma].includes(+m[2]);
+  return mac ? (ma==='AF' ? 'AFMACCA.TXT' : 'AWMACCA.TXT') : (ma==='AF' ? 'AF09.TXT' : 'AW09.TXT');
+}
+async function gdCarregar(){
+  try { const r = await fetch(`${RECEPTOR}/gnre/arquivos`, { cache:'no-store' }); if (r.ok) GD.arqs = await r.json(); } catch(e) {}
+  return GD.arqs;
+}
+function gdPendentes(){
+  const c = SZ.dados && SZ.dados.conferencia;
+  return ((c && c.itens) || []).filter(i => i.situacao !== 'gerada');
+}
+function gdAbrirGerar(){
+  const c = SZ.dados && SZ.dados.conferencia, pend = gdPendentes();
+  const brR = v => v==null ? '' : v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const tot = pend.reduce((s,i) => s + (i.valor||0), 0), um = pend.length === 1;
+  $('gdDlgErro').textContent = '';
+  $('gdDlgCorpo').innerHTML = pend.length ? `
+    <div class="gd-alerta" role="alert"><span class="gd-alerta-ico" aria-hidden="true">!</span><div>
+      <b>Atenção: ${pend.length} guia${um?'':'s'} ainda pendente${um?'':'s'} (${brR(tot)})</b>
+      <span>${um?'Ela não entra':'Elas não entram'} nos arquivos de agora: o UPDi gera só as guias disponíveis. Depois que ${um?'subir':'subirem'}, gere de novo para um novo arquivo.</span></div></div>
+    <ul class="gd-pend">${pend.map(i => { const s = SZ_SIT[i.situacao] || SZ_SIT.naoenviada; return `<li>
+      <b>NF ${esc(i.nf)}</b><span>${esc(i.loja)} · ${esc(i.uf)} · ${brR(i.valor)}</span><span class="gd-pend-arq">${gdArqDaGuia(i.loja)}</span>
+      <span class="sz-est ${s.e}"><i aria-hidden="true">${s.i}</i>${s.t}</span></li>`; }).join('')}</ul>
+    <p class="gd-dlg-txt">Gerar os arquivos mesmo assim, só com as guias disponíveis?</p>`
+    : `<p class="gd-dlg-txt"><span class="sz-est normal"><i aria-hidden="true">✓</i>Todas as guias da planilha de ${gdDM(c && c.dia)} estão disponíveis</span></p>
+       <p class="gd-dlg-txt">O UPDi vai gerar os arquivos CNAB (AFEET e AWALK, Macca e Xambre separados) e marcar as guias como geradas.</p>`;
+  $('gdDlgOk').textContent = pend.length ? 'Gerar mesmo assim' : 'Gerar arquivos';
+  $('gdDlgOk').disabled = false;
+  $('gdDlgOk').onclick = gdGerar;
+  $('gdDlg').showModal();
+}
+async function gdGerar(){
+  $('gdDlgOk').disabled = true; $('gdDlgErro').textContent = '';
+  try {
+    const r = await fetch(`${RECEPTOR}/gnre/gerar`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ usuario:getUser()||'' }) });
+    if (!r.ok) throw new Error(await r.text() || 'não consegui iniciar a geração');
+    $('gdDlg').close();
+    GD.arqs = Object.assign(GD.arqs || { arquivos:[] }, { tarefa:{ rodando:true, inicio:new Date().toISOString(), por:getUser()||'' } });
+    gdRender(); gdAcompanhar();
+  } catch(e) { $('gdDlgErro').textContent = e.message; $('gdDlgOk').disabled = false; }
+}
+function gdAcompanhar(){
+  clearTimeout(GD.polling);
+  GD.polling = setTimeout(async () => {
+    await gdCarregar(); if (!szAtiva()) return;
+    gdRender();
+    if (GD.arqs && GD.arqs.tarefa && GD.arqs.tarefa.rodando) gdAcompanhar();
+  }, 4000);
+}
 const GD_ARQ = { 'AFEET XAMBRE':{txt:'AF09.TXT', emp:'Xambre', m:'AF'}, 'AWALK XAMBRE':{txt:'AW09.TXT', emp:'Xambre', m:'AW'},
                  'AFEET MACCA':{txt:'AFMACCA.TXT', emp:'Macca', m:'AF'}, 'AWALK MACCA':{txt:'AWMACCA.TXT', emp:'Macca', m:'AW'} };
 const GD_ORDEM = ['AFEET XAMBRE','AWALK XAMBRE','AFEET MACCA','AWALK MACCA'];
@@ -2225,32 +2304,50 @@ function abrirGnreDiaria(){ $('gdArquivos').innerHTML = '<div class="vazio">Carr
 const gdBRL = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const gdDM = iso => iso ? iso.slice(8,10) + '/' + iso.slice(5,7) : '';
 function gdRender(){
+  if (!GD.carregando) { GD.carregando = true; gdCarregar().then(() => { GD.carregando = false; if (szAtiva()) gdDesenhar(); if (GD.arqs && GD.arqs.tarefa && GD.arqs.tarefa.rodando) gdAcompanhar(); }); }
+  gdDesenhar();
+}
+function gdDesenhar(){
   const c = SZ.dados && SZ.dados.conferencia;
   if (!c || !c.existe) { $('gdArquivos').innerHTML = `<div class="vazio">${c && c.erro ? `Não consegui ler a planilha de GNRE: ${esc(c.erro)}` : 'Nenhuma planilha de GNRE encontrada para hoje.'}</div>`; $('gdEmail').innerHTML = ''; return; }
   const arqs = Object.fromEntries((c.arquivos||[]).map(a => [a.nome, a]));
   const lista = GD_ORDEM.map(n => ({ nome:n, ...GD_ARQ[n], ...(arqs[n] || { qtd:0, total:0, prontasQtd:0, prontasValor:0, faltamQtd:0, faltamValor:0 }) }));
   const prontas = lista.reduce((s,a) => s + a.prontasQtd, 0), faltam = lista.reduce((s,a) => s + a.faltamQtd, 0);
   const emCfg = '<span class="sz-est semdados"><i aria-hidden="true">…</i>Em configuração</span>';
+  const tarefa = (GD.arqs && GD.arqs.tarefa) || {}, rodando = !!tarefa.rodando;
+  const gerados = {}; ((GD.arqs && GD.arqs.arquivos) || []).forEach(g => (gerados[g.nome] = gerados[g.nome] || []).push(g));
+  // valor do cartão e do e-mail: o que já foi gerado hoje (soma dos arquivos); sem arquivo, o que está disponível
+  lista.forEach(a => { const g = gerados[a.txt] || []; a.gerQtd = g.reduce((s,x) => s + x.qtd, 0);
+    a.vlArq = g.length ? g.reduce((s,x) => s + x.valor, 0) / 100 : a.prontasValor; });
+  const gdSituacao = rodando
+    ? `<p class="gd-sit" role="status"><span class="sz-est instavel"><i aria-hidden="true">…</i>Gerando no UPDi</span> Começou às ${szHora(tarefa.inicio).slice(0,5)}${tarefa.por ? ' por ' + esc(tarefa.por) : ''}. Os arquivos aparecem aqui quando terminar (cerca de 1 min).</p>`
+    : tarefa.erro ? `<p class="gd-sit" role="alert"><span class="sz-est fora"><i aria-hidden="true">✕</i>A geração parou</span> ${esc(tarefa.erro)}. Confira no UPDi antes de gerar de novo.</p>`
+    : tarefa.resultado ? `<p class="gd-sit" role="status"><span class="sz-est normal"><i aria-hidden="true">✓</i>Geração concluída às ${szHora(tarefa.fim).slice(0,5)}</span> ${tarefa.resultado.arquivos.length ? tarefa.resultado.arquivos.map(a => `${a.nome} (${a.qtd})`).join(' · ') : 'Nenhuma guia nova disponível no UPDi.'}</p>` : '';
   $('gdArquivos').innerHTML = `<section class="gd-painel" aria-labelledby="gdArqT">
     <div class="gd-topo"><div><h2 id="gdArqT">Arquivos CNAB · planilha de ${gdDM(c.dia)}</h2>
       <p><b>${prontas} guia${prontas===1?'':'s'} disponíve${prontas===1?'l':'is'}</b> para o arquivo${faltam ? ` · ${faltam} ainda sem guia (ficam de fora e entram num próximo arquivo)` : ' · todas as guias do dia estão disponíveis'}.</p></div>
-      <button class="btn pri2" type="button" disabled aria-describedby="gdCfgTxt">Gerar guias disponíveis</button></div>
+      <button class="btn pri2" type="button" id="gdGerarBtn" ${rodando ? 'disabled' : ''}>${rodando ? 'Gerando no UPDi…' : 'Gerar guias disponíveis'}</button></div>
+    ${gdSituacao}
     <div class="gd-arqs">${lista.map(a => `<div class="gd-arq">
       <div class="gd-arq-cab"><span class="gd-txt">${a.txt}</span><span class="gd-emp">${a.emp} · ${a.m==='AF'?'Authentic Feet':'Artwalk'}</span></div>
-      <b class="gd-vl">${gdBRL(a.prontasValor)}</b>
-      <span class="gd-q">${a.prontasQtd} de ${a.qtd} guia${a.qtd===1?'':'s'} disponíve${a.prontasQtd===1?'l':'is'}${a.faltamQtd ? ` · fora: ${gdBRL(a.faltamValor)}` : ''}</span>
-      <button class="btn gd-baixar" type="button" disabled title="O arquivo aparece aqui depois de gerado">Baixar ${a.txt}</button>
+      <b class="gd-vl">${gdBRL(a.vlArq)}</b>
+      <span class="gd-q">${a.gerQtd ? `${a.gerQtd} de ${a.qtd} guia${a.qtd===1?'':'s'} no arquivo` : `${a.prontasQtd} de ${a.qtd} guia${a.qtd===1?'':'s'} disponíve${a.prontasQtd===1?'l':'is'}`}${a.faltamQtd ? ` · fora: ${gdBRL(a.faltamValor)}` : ''}</span>
+      ${(gerados[a.txt]||[]).length ? `<div class="gd-gerados">${gerados[a.txt].map(g => `<a class="btn gd-baixar" href="${RECEPTOR}/gnre/baixar/${GD.arqs.dia}/${g.hora}/${g.nome}" download="${g.nome}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Baixar ${g.nome}<small>gerado ${gdHM(g.hora)} · ${g.qtd} guia${g.qtd===1?'':'s'} · ${gdBRL(g.valor/100)}</small></a>`).join('')}</div>`
+        : `<span class="gd-ainda">Ainda não gerado hoje</span>`}
     </div>`).join('')}</div>
-    <p class="gd-cfg" id="gdCfgTxt">${emCfg} Os botões ainda não estão ligados: a geração do CNAB no UPDi e o envio do e-mail serão configurados no próximo passo.</p>
   </section>`;
+  $('gdGerarBtn').onclick = gdAbrirGerar;
   // Prévia do e-mail no padrão de 07/12/2026 (valores = guias que entram nos arquivos)
-  const soma = (emp, m) => lista.filter(a => a.emp===emp && (!m || a.m===m)).reduce((s,a) => s + a.prontasValor, 0);
+  const soma = (emp, m) => lista.filter(a => a.emp===emp && (!m || a.m===m)).reduce((s,a) => s + a.vlArq, 0);
   const de = gdDM(c.emissaoDe || c.desde), ate = gdDM(c.emissaoAte || c.emissaoDe || c.desde);
   const periodo = de && ate && de !== ate ? `ao dia ${de} a ${ate}` : `ao dia ${ate || de}`;
   const h = new Date().getHours(), saud = h < 12 ? 'bom dia!' : h < 18 ? 'boa tarde!' : 'boa noite!';
   $('gdEmail').innerHTML = `<section class="gd-painel" aria-labelledby="gdMailT">
-    <div class="gd-topo"><div><h2 id="gdMailT">E-mail para o Rodrigo</h2><p>Mesmo padrão do e-mail de 07/12, com os 4 arquivos anexos. Prévia com os valores de agora:</p></div>
+    <div class="gd-topo"><div><h2 id="gdMailT">E-mail para o Rodrigo</h2><p>Mesmo padrão do e-mail de 07/12, com os 4 arquivos anexos. Prévia com os valores ${Object.keys(gerados).length ? 'dos arquivos gerados hoje' : 'das guias disponíveis agora'}:</p></div>
       <button class="btn pri2" type="button" disabled aria-describedby="gdCfgTxt">Enviar e-mail dos arquivos para o Rodrigo</button></div>
+    <p class="gd-cfg" id="gdCfgTxt">${emCfg} O envio do e-mail ainda não está ligado.</p>
     <div class="gd-msg">
       <div class="gd-cab"><div><span>Assunto</span><b>GNRE ${gdDM(c.dia)}</b></div><div><span>Para</span>Rodrigo - Grupo Xambre</div><div><span>Cc</span>Vivian</div>
         <div class="gd-anexos">${lista.map(a => `<span>${a.txt}</span>`).join('')}</div></div>
