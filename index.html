@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-08T16:17:01-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-08T16:26:09-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1033,14 +1033,15 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
     <div id="auLista"></div>
   </section>
 
-  <section class="screen" id="screenSefaz">
+  <section class="screen" id="screenGnre">
     <button class="voltar" type="button" onclick="szSair()">‹ Voltar aos módulos</button>
-    <h1>Status SEFAZ / GNRE</h1>
-    <p class="sub">Situação da geração e transmissão de GNRE nas 25 UFs pagas por GNRE (SP vai por DARE-SP e ES por DUA). Checagem real a cada minuto, mesmo com esta página fechada; a tela atualiza sozinha.</p>
-    <div id="szCasa"><div id="szBloco">
+    <h1>GNRE diária</h1>
+    <p class="sub">Arquivos CNAB do dia, conferência das guias, e-mail para o Rodrigo e a situação da SEFAZ nas 25 UFs pagas por GNRE (SP vai por DARE-SP e ES por DUA). Checagem real a cada minuto, mesmo com esta página fechada; a tela atualiza sozinha.</p>
     <div id="szResumo" aria-live="polite"></div>
-    <div id="szReenvio" aria-live="polite"></div>
+    <div id="gdArquivos"></div>
     <div id="szConf"></div>
+    <div id="szReenvio" aria-live="polite"></div>
+    <div id="gdEmail"></div>
     <div id="szFontes"></div>
     <div class="sz-filtros">
       <div><label>Situação</label><div class="seg" id="szFiltro" role="group" aria-label="Filtrar por situação"></div></div>
@@ -1059,16 +1060,6 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
         <li><b>Limitações:</b> a consulta da GNRE pelo webservice exige o certificado digital da empresa e não é usada; UF sem envio recente depende só do teste de conexão e do quadro da NF-e; o resultado do UPDI vale para as transmissões feitas neste computador.</li>
       </ul>
     </details>
-    </div></div>
-  </section>
-
-  <section class="screen" id="screenGnre">
-    <button class="voltar" type="button" onclick="szSair()">‹ Voltar aos módulos</button>
-    <h1>GNRE diária</h1>
-    <p class="sub">Arquivos CNAB do dia, e-mail para o Rodrigo e toda a situação da SEFAZ e das guias, numa tela só. Atualiza sozinha.</p>
-    <div id="gdArquivos"></div>
-    <div id="gdEmail"></div>
-    <div id="gdSlot"></div>
   </section>
 
   <section class="screen" id="screenConfF360">
@@ -1300,7 +1291,6 @@ const MODULES = [
   { id:"encontro-contas-4849", title:"Encontro de contas 48/49", locked:false, icon:"swap", abrir:()=>abrirEncontro() },
   { id:"faturamento",          title:"Faturamento",           locked:false, icon:"chart", abrir:()=>abrirFaturamento() },
   { id:"automacoes",           title:"Automações",            locked:false, soMatheus:true, icon:"pulse", abrir:()=>abrirAutomacoes() },
-  { id:"status-sefaz",         title:"Status SEFAZ / GNRE",   locked:false, soLocal:true, icon:"signal", abrir:()=>abrirSefaz() },
   { id:"conferir-f360",        title:"Conferir nota no F360", locked:false, icon:"scan", abrir:()=>abrirConfF360() },
   { id:"prorrogacao-f360",     title:"Prorrogação de notas F360", locked:false, soLocal:true, icon:"calendar", abrir:()=>abrirProrrogacao() },
   { id:"boletos-deposito",     title:"Boletos de depósito",   locked:true, icon:"boleto" },
@@ -2164,12 +2154,10 @@ const SZ = { dados:null, filtro:'todas', mais:false, busca:'', timer:null, relog
 const SZ_EST = { normal:{t:'Normal', i:'✓'}, instavel:{t:'Instável', i:'!'}, fora:{t:'Fora do ar', i:'✕'}, semdados:{t:'Sem dados', i:'–'} };
 const szChip = e => `<span class="sz-est ${e}"><i aria-hidden="true">${SZ_EST[e].i}</i>${SZ_EST[e].t}</span>`;
 const szHora = s => s ? new Date(s).toLocaleTimeString('pt-BR') : '–';
-// O conteúdo (szBloco) é um só: vai para a tela Status SEFAZ ou para a GNRE diária, conforme a que abrir.
-const szAtiva = () => { const t = $('szBloco').closest('.screen'); return !!t && t.classList.contains('active'); };
-async function abrirSefaz(destino){
-  const tela = destino === 'gnre' ? 'screenGnre' : 'screenSefaz';
-  (destino === 'gnre' ? $('gdSlot') : $('szCasa')).appendChild($('szBloco'));
-  show(tela); window.scrollTo(0,0);
+// O antigo módulo Status SEFAZ / GNRE foi incorporado à GNRE diária (08/12/2026).
+const szAtiva = () => $('screenGnre').classList.contains('active');
+async function abrirSefaz(){
+  show('screenGnre'); window.scrollTo(0,0);
   if (!SZ.dados) $('szGrade').innerHTML = '<div class="vazio">Checando a SEFAZ…</div>';
   $('szBusca').oninput = e => { SZ.busca = e.target.value.trim().toLowerCase(); szGrade(); };
   $('szMais').onchange = e => { SZ.mais = e.target.checked; szGrade(); };
@@ -2224,7 +2212,7 @@ function szRender(){
     .map(([k,t]) => `<button type="button" data-f="${k}" aria-pressed="${SZ.filtro===k}">${t} (${conta(k)})</button>`).join('');
   $('szFiltro').querySelectorAll('button').forEach(b => b.onclick = () => { SZ.filtro = b.dataset.f; szRender(); });
   szGrade(); szDias();
-  if ($('screenGnre').classList.contains('active')) gdRender();
+  gdRender();
 }
 
 /* ================= GNRE DIÁRIA (08/12/2026) =================
@@ -2233,7 +2221,7 @@ function szRender(){
 const GD_ARQ = { 'AFEET XAMBRE':{txt:'AF09.TXT', emp:'Xambre', m:'AF'}, 'AWALK XAMBRE':{txt:'AW09.TXT', emp:'Xambre', m:'AW'},
                  'AFEET MACCA':{txt:'AFMACCA.TXT', emp:'Macca', m:'AF'}, 'AWALK MACCA':{txt:'AWMACCA.TXT', emp:'Macca', m:'AW'} };
 const GD_ORDEM = ['AFEET XAMBRE','AWALK XAMBRE','AFEET MACCA','AWALK MACCA'];
-function abrirGnreDiaria(){ $('gdArquivos').innerHTML = '<div class="vazio">Carregando as guias do dia…</div>'; $('gdEmail').innerHTML = ''; return abrirSefaz('gnre'); }
+function abrirGnreDiaria(){ $('gdArquivos').innerHTML = '<div class="vazio">Carregando as guias do dia…</div>'; $('gdEmail').innerHTML = ''; return abrirSefaz(); }
 const gdBRL = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const gdDM = iso => iso ? iso.slice(8,10) + '/' + iso.slice(5,7) : '';
 function gdRender(){
@@ -3014,9 +3002,9 @@ renderUsers();
 irInicio();
 
 // Painel FinHub da área de trabalho (servidor/painel_desktop.py): abre um módulo pelo endereço
-// (#faturamento, #f360, #automacoes, #encontro, #gnre-es, #aluguel, #status-sefaz) ou por aviso do painel. Só navegação.
+// (#faturamento, #f360, #automacoes, #encontro, #gnre-es, #aluguel, #gnre-diaria; #status-sefaz abre a GNRE diária) ou por aviso do painel. Só navegação.
 const PAINEL_MODULOS = { faturamento:()=>abrirFaturamento(), f360:()=>abrirConfF360(), automacoes:()=>abrirAutomacoes(),
-  encontro:()=>abrirEncontro(), 'gnre-es':()=>abrirGnreEs(), aluguel:()=>abrirAluguel(), 'status-sefaz':()=>abrirSefaz(), 'gnre-diaria':()=>abrirGnreDiaria() };
+  encontro:()=>abrirEncontro(), 'gnre-es':()=>abrirGnreEs(), aluguel:()=>abrirAluguel(), 'status-sefaz':()=>abrirGnreDiaria(), 'gnre-diaria':()=>abrirGnreDiaria() };
 function abrirPeloEndereco(){ const f = PAINEL_MODULOS[location.hash.slice(1)]; const u = getUser(); if (f && u && USERS.includes(u)) f(); }
 abrirPeloEndereco();
 window.addEventListener('hashchange', abrirPeloEndereco);
