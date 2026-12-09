@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-09T08:56:25-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-09T10:49:04-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -739,6 +739,9 @@ a.gd-baixar small{flex-basis:100%;font-weight:500;font-size:11.5px;color:var(--g
 .gd-pend li span:nth-child(2){color:var(--gx-muted)}
 .gd-pend-arq{font-size:12px;font-weight:600;color:var(--gx-muted)}
 .gd-dlg-txt{margin:0;font-size:14px}
+.gd-resumo-mail{margin:0;display:grid;gap:6px;font-size:14px}
+.gd-resumo-mail div{display:grid;grid-template-columns:110px 1fr;gap:10px}
+.gd-resumo-mail dt{color:var(--gx-muted);font-weight:600}.gd-resumo-mail dd{margin:0;overflow-wrap:anywhere}
 @media (max-width:767px){.gd-pend li{grid-template-columns:auto 1fr}.gd-pend li .sz-est,.gd-pend-arq{justify-self:start}}
 .gd-cfg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px!important;font-size:13px!important}
 .gd-msg{border:1px solid var(--gx-border);border-radius:12px;overflow:hidden}
@@ -2268,7 +2271,7 @@ function gdAbrirGerar(){
   const c = SZ.dados && SZ.dados.conferencia, pend = gdPendentes();
   const brR = v => v==null ? '' : v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
   const tot = pend.reduce((s,i) => s + (i.valor||0), 0), um = pend.length === 1;
-  $('gdDlgErro').textContent = '';
+  $('gdDlgErro').textContent = ''; $('gdDlgT').textContent = 'Gerar guias disponíveis';
   $('gdDlgCorpo').innerHTML = pend.length ? `
     <div class="gd-alerta" role="alert"><span class="gd-alerta-ico" aria-hidden="true">!</span><div>
       <b>Atenção: ${pend.length} guia${um?'':'s'} ainda pendente${um?'':'s'} (${brR(tot)})</b>
@@ -2297,8 +2300,8 @@ async function gdGerar(){
 function gdAcompanhar(){
   clearTimeout(GD.polling);
   GD.polling = setTimeout(async () => {
-    await gdCarregar(); if (!szAtiva()) return;
-    gdRender();
+    await Promise.all([gdCarregar(), gdCarregarEmail()]); if (!szAtiva()) return;
+    gdDesenhar();
     if (GD.arqs && GD.arqs.tarefa && GD.arqs.tarefa.rodando) gdAcompanhar();
   }, 4000);
 }
@@ -2309,7 +2312,7 @@ function abrirGnreDiaria(){ $('gdArquivos').innerHTML = '<div class="vazio">Carr
 const gdBRL = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const gdDM = iso => iso ? iso.slice(8,10) + '/' + iso.slice(5,7) : '';
 function gdRender(){
-  if (!GD.carregando) { GD.carregando = true; gdCarregar().then(() => { GD.carregando = false; if (szAtiva()) gdDesenhar(); if (GD.arqs && GD.arqs.tarefa && GD.arqs.tarefa.rodando) gdAcompanhar(); }); }
+  if (!GD.carregando) { GD.carregando = true; Promise.all([gdCarregar(), gdCarregarEmail()]).then(() => { GD.carregando = false; if (szAtiva()) gdDesenhar(); if (GD.arqs && GD.arqs.tarefa && GD.arqs.tarefa.rodando) gdAcompanhar(); if (GD.email && GD.email.tarefa && GD.email.tarefa.rodando) gdAcompanharEmail(); }); }
   gdDesenhar();
 }
 function gdDesenhar(){
@@ -2344,21 +2347,78 @@ function gdDesenhar(){
     </div>`).join('')}</div>
   </section>`;
   $('gdGerarBtn').onclick = gdAbrirGerar;
-  // Prévia do e-mail no padrão de 07/12/2026 (valores = guias que entram nos arquivos)
-  const soma = (emp, m) => lista.filter(a => a.emp===emp && (!m || a.m===m)).reduce((s,a) => s + a.vlArq, 0);
-  const de = gdDM(c.emissaoDe || c.desde), ate = gdDM(c.emissaoAte || c.emissaoDe || c.desde);
-  const periodo = de && ate && de !== ate ? `ao dia ${de} a ${ate}` : `ao dia ${ate || de}`;
-  const h = new Date().getHours(), saud = h < 12 ? 'bom dia!' : h < 18 ? 'boa tarde!' : 'boa noite!';
-  $('gdEmail').innerHTML = `<section class="gd-painel" aria-labelledby="gdMailT">
-    <div class="gd-topo"><div><h2 id="gdMailT">E-mail para o Rodrigo</h2><p>Mesmo padrão do e-mail de 07/12, com os 4 arquivos anexos. Prévia com os valores ${Object.keys(gerados).length ? 'dos arquivos gerados hoje' : 'das guias disponíveis agora'}:</p></div>
-      <button class="btn pri2" type="button" disabled aria-describedby="gdCfgTxt">Enviar e-mail dos arquivos para o Rodrigo</button></div>
-    <p class="gd-cfg" id="gdCfgTxt">${emCfg} O envio do e-mail ainda não está ligado.</p>
+  gdEmailRender();
+}
+/* E-mail ao Rodrigo (09/12/2026): o texto vem do receptor (servidor/gnre_email.py), o mesmo que é enviado
+   pelo Outlook deste PC com a assinatura padrão. Envio só com confirmação; avisa se já foi enviado hoje. */
+const gdNome = s => String(s||'').replace(/\s*<[^>]*>\s*/g,'').replace(/^'|'$/g,'');
+function gdEmailRender(){
+  const e = GD.email, el = $('gdEmail'); if (!el) return;
+  if (!e) { el.innerHTML = `<section class="gd-painel"><h2>E-mail para o Rodrigo</h2><p>Carregando a prévia…</p></section>`; return; }
+  const tf = e.tarefa || {}, rodando = !!tf.rodando, env = e.enviado, err = !rodando && tf.resultado && !tf.resultado.ok ? tf.resultado.erro : '';
+  const sit = rodando ? `<span class="sz-est instavel"><i aria-hidden="true">…</i>Enviando pelo Outlook</span> Começou às ${szHora(tf.inicio).slice(0,5)}.`
+    : err ? `<span class="sz-est fora"><i aria-hidden="true">✕</i>Não foi enviado</span> ${esc(err)}`
+    : env ? `<span class="sz-est normal"><i aria-hidden="true">✓</i>Enviado às ${szHora(env.em).slice(0,5)}${env.por ? ' por ' + esc(env.por) : ''}</span> ${esc((env.anexos||[]).length)} anexo(s).`
+    : !e.anexos.length ? `<span class="sz-est semdados"><i aria-hidden="true">–</i>Sem arquivos</span> Gere os arquivos CNAB antes de enviar.`
+    : e.faltam.length ? `<span class="sz-est instavel"><i aria-hidden="true">!</i>Faltam arquivos</span> ${e.faltam.map(esc).join(', ')} ainda não ${e.faltam.length===1?'foi gerado':'foram gerados'} hoje.`
+    : `<span class="sz-est normal"><i aria-hidden="true">✓</i>Pronto para enviar</span> Os 4 arquivos de hoje estão anexados.`;
+  const dup = n => e.anexos.filter(a => a.nome===n).length > 1;
+  el.innerHTML = `<section class="gd-painel" aria-labelledby="gdMailT">
+    <div class="gd-topo"><div><h2 id="gdMailT">E-mail para o Rodrigo</h2><p>Mesmo padrão do e-mail de 07/12, enviado pelo seu Outlook com a sua assinatura. Valores dos arquivos gerados hoje.</p></div>
+      <button class="btn pri2" type="button" id="gdMailBtn" ${rodando || !e.anexos.length ? 'disabled' : ''}>${rodando ? 'Enviando…' : 'Enviar e-mail dos arquivos para o Rodrigo'}</button></div>
+    <p class="gd-sit" role="status">${sit}</p>
     <div class="gd-msg">
-      <div class="gd-cab"><div><span>Assunto</span><b>GNRE ${gdDM(c.dia)}</b></div><div><span>Para</span>Rodrigo - Grupo Xambre</div><div><span>Cc</span>Vivian</div>
-        <div class="gd-anexos">${lista.map(a => `<span>${a.txt}</span>`).join('')}</div></div>
-      <div class="gd-corpo">Rodrigo, ${saud}<br><br>Seguem as informações do GNRE referente ${periodo}:<br><br>GNRE Xambre:<br><br>AF: ${gdBRL(soma('Xambre','AF'))}<br>AW: ${gdBRL(soma('Xambre','AW'))}<br>Total: ${gdBRL(soma('Xambre'))}<br><br>GNRE Macca:<br>AF: ${gdBRL(soma('Macca','AF'))}<br>AW: ${gdBRL(soma('Macca','AW'))}<br>Total: ${gdBRL(soma('Macca'))}<br><br>At.te<br><small>+ sua assinatura do Outlook</small></div>
+      <div class="gd-cab"><div><span>Assunto</span><b>${esc(e.assunto)}</b></div><div><span>Para</span>${e.para.map(gdNome).map(esc).join('; ')}</div><div><span>Cc</span>${e.cc.map(gdNome).map(esc).join('; ')}</div>
+        <div class="gd-anexos">${e.anexos.length ? e.anexos.map(a => `<span>${esc(a.nome)}${dup(a.nome) ? ' · ' + gdHM(a.hora) : ''}</span>`).join('') : '<span>sem anexos</span>'}</div></div>
+      <div class="gd-corpo">${esc(e.texto).replace(/\n/g,'<br>')}<br><small>+ sua assinatura do Outlook</small></div>
     </div>
   </section>`;
+  const b = $('gdMailBtn'); if (b) b.onclick = gdAbrirEmail;
+}
+async function gdCarregarEmail(){
+  try { const r = await fetch(`${RECEPTOR}/gnre/email`, { cache:'no-store' }); if (r.ok) GD.email = await r.json(); } catch(e) {}
+  return GD.email;
+}
+function gdAbrirEmail(){
+  const e = GD.email; if (!e) return;
+  const pend = gdPendentes(), env = e.enviado;
+  const tot = (emp) => (e.valores[emp+' AF']||0) + (e.valores[emp+' AW']||0);
+  const avisos = [];
+  if (env) avisos.push(`O e-mail de hoje já foi enviado às ${szHora(env.em).slice(0,5)}${env.por ? ' por ' + esc(env.por) : ''}. Enviar de novo manda outro e-mail para o Rodrigo.`);
+  if (e.faltam.length) avisos.push(`Falta${e.faltam.length===1?'':'m'} ${e.faltam.map(esc).join(', ')}: vai sem ${e.faltam.length===1?'esse arquivo':'esses arquivos'}.`);
+  if (pend.length) avisos.push(`${pend.length} guia${pend.length===1?'':'s'} da planilha ainda ${pend.length===1?'está pendente e não entrou':'estão pendentes e não entraram'} nos arquivos.`);
+  $('gdDlgT').textContent = 'Enviar e-mail para o Rodrigo';
+  $('gdDlgErro').textContent = '';
+  $('gdDlgCorpo').innerHTML = `${avisos.length ? `<div class="gd-alerta" role="alert"><span class="gd-alerta-ico" aria-hidden="true">!</span><div><b>Confira antes de enviar</b>${avisos.map(a => `<span>${a}</span>`).join('<br>')}</div></div>` : ''}
+    <dl class="gd-resumo-mail">
+      <div><dt>Para</dt><dd>${e.para.map(gdNome).map(esc).join('; ')}</dd></div>
+      <div><dt>Cc</dt><dd>${e.cc.map(gdNome).map(esc).join('; ')}</dd></div>
+      <div><dt>Assunto</dt><dd>${esc(e.assunto)}</dd></div>
+      <div><dt>Anexos</dt><dd>${e.anexos.map(a => esc(a.nome)).join(', ')}</dd></div>
+      <div><dt>GNRE Xambre</dt><dd>${gdBRL(tot('Xambre'))}</dd></div>
+      <div><dt>GNRE Macca</dt><dd>${gdBRL(tot('Macca'))}</dd></div>
+    </dl>
+    <p class="gd-dlg-txt">O e-mail sai pelo Outlook deste computador, com a sua assinatura. O Outlook precisa estar aberto.</p>`;
+  $('gdDlgOk').textContent = env ? 'Enviar de novo' : 'Enviar e-mail';
+  $('gdDlgOk').disabled = false;
+  $('gdDlgOk').onclick = async () => {
+    $('gdDlgOk').disabled = true; $('gdDlgErro').textContent = '';
+    try {
+      const r = await fetch(`${RECEPTOR}/gnre/email/enviar`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ usuario:getUser()||'', forcar: !!env }) });
+      if (!r.ok) throw new Error(await r.text() || 'não consegui enviar');
+      $('gdDlg').close();
+      GD.email.tarefa = { rodando:true, inicio:new Date().toISOString() }; gdEmailRender(); gdAcompanharEmail();
+    } catch(err) { $('gdDlgErro').textContent = err.message; $('gdDlgOk').disabled = false; }
+  };
+  $('gdDlg').showModal();
+}
+function gdAcompanharEmail(){
+  clearTimeout(GD.pollMail);
+  GD.pollMail = setTimeout(async () => {
+    await gdCarregarEmail(); if (!szAtiva()) return;
+    gdEmailRender();
+    if (GD.email && GD.email.tarefa && GD.email.tarefa.rodando) gdAcompanharEmail();
+  }, 4000);
 }
 function szReenvio(){
   const rv = SZ.dados.reenvio; if (!rv) { $('szReenvio').innerHTML = ''; return; }
