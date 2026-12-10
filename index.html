@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-10T10:17:56-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-10T10:25:01-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2458,6 +2458,7 @@ function szConf(){
     ? (i.geradaEm ? `processada às ${szHora(i.geradaEm).slice(0,5)}${i.geradaEm.slice(0,10)!==new Date().toLocaleDateString('sv-SE') ? ' de ' + i.geradaEm.slice(8,10) + '/' + i.geradaEm.slice(5,7) : ''}` : i.cnabEm ? `pronta no CNAB do UPDi (lista lida às ${szHora(i.cnabEm).slice(0,5)})` : 'com código de barras na planilha')
     : i.tentativas ? `${i.tentativas} tentativa(s) · última às ${szHora(i.ultimo).slice(0,5)}` : 'nenhum envio neste computador';
   const extra = i => (i.deDia ? ` · <b>da planilha de ${i.deDia.slice(8,10)}/${i.deDia.slice(5,7)}</b>` : '')
+    + (i.nota ? ` · ${esc(i.nota)}` : '')
     + (i.valorPlanilha != null ? ` · planilha ${brR(i.valorPlanilha)}, ${i.valor > i.valorPlanilha ? 'multa e juros ' + brR(i.valor - i.valorPlanilha) : 'diferença ' + brR(i.valor - i.valorPlanilha)}` : '');
   const ant = c.anteriores && c.anteriores.qtd ? ` Inclui <b>${c.anteriores.qtd} guia${c.anteriores.qtd>1?'s':''}</b> da planilha de ${c.anteriores.dias.map(d => d.slice(8,10)+'/'+d.slice(5,7)).join(' e ')} que não ${c.anteriores.qtd>1?'entraram':'entrou'} no arquivo daquele dia (vencimento passado para hoje); depois de gerada, a guia conta pelo valor da SEFAZ, com multa e juros.` : '';
   const sit = i => { const s = SZ_SIT[i.situacao]; return `<span class="sz-est ${s.e}"><i aria-hidden="true">${s.i}</i>${s.t}</span>`; };
