@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-10T10:42:01-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-10T16:06:41-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -728,6 +728,7 @@ a.gd-baixar small{flex-basis:100%;font-weight:500;font-size:11.5px;color:var(--g
 .gd-painel a.btn.gd-baixar small{color:rgba(255,255,255,.92)}
 .gd-ainda{margin-top:auto;font-size:12.5px;color:var(--gx-muted);border:1px dashed var(--gx-border);border-radius:10px;padding:8px;text-align:center}
 .gd-sit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 14px!important;font-size:13.5px!important;color:var(--gx-text)!important}
+.gd-madbox{display:block}.gd-madbox p{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gd-mad{margin-top:6px}.gd-mad summary{cursor:pointer;color:var(--gx-primary-text);font-weight:600}.gd-mad summary:focus-visible{outline:2px solid var(--gx-primary);outline-offset:2px;border-radius:4px}.gd-mad ul{margin:6px 0 0;padding-left:18px;color:var(--gx-muted)}.gd-mad li{margin:2px 0;overflow-wrap:anywhere}
 .gd-alerta{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid #FEDF89;background:#FFFAEB;border-radius:12px;color:var(--gx-text)}
 .gd-alerta b{display:block;color:var(--gx-warning);font-size:15px;margin-bottom:2px}
 .gd-alerta span:not(.gd-alerta-ico){font-size:13.5px}
@@ -2349,6 +2350,21 @@ function gdRender(){
   if (!GD.carregando) { GD.carregando = true; Promise.all([gdCarregar(), gdCarregarEmail()]).then(() => { GD.carregando = false; if (szAtiva()) gdDesenhar(); if (GD.arqs && GD.arqs.tarefa && GD.arqs.tarefa.rodando) gdAcompanhar(); if (GD.email && GD.email.tarefa && GD.email.tarefa.rodando) gdAcompanharEmail(); }); }
   gdDesenhar();
 }
+/* Rotina da madrugada (10/12/2026): servidor/gnre_madrugada.py força no GNR-e as guias sem gerar e gera o CNAB. */
+const GD_MAD = { ok:'Autorizada', ja_tinha:'Já tinha guia', nao_achou:'Não está no GNR-e', erro:'Não autorizou', sefaz:'SEFAZ lenta', pendente:'Na fila' };
+function gdMadrugada(){
+  const m = GD.arqs && GD.arqs.madrugada; if (!m) return '';
+  const g = m.guias || [], ok = g.filter(x => x.resultado === 'ok').length, rest = g.filter(x => x.resultado !== 'ok');
+  const cn = m.cnab || {}, arqs = (cn.arquivos || []).map(a => `${esc(a.nome)} (${a.qtd})`).join(' · ');
+  const est = m.situacao === 'rodando' ? '<span class="sz-est instavel"><i aria-hidden="true">…</i>Rotina da madrugada rodando</span>'
+    : (m.erro || cn.erro) ? `<span class="sz-est instavel"><i aria-hidden="true">!</i>Rotina da madrugada com aviso</span>`
+    : '<span class="sz-est normal"><i aria-hidden="true">✓</i>Rotina da madrugada concluída</span>';
+  const txt = `${est} ${szHora(m.inicio).slice(0,5)}${m.fim ? '–' + szHora(m.fim).slice(0,5) : ''}: ${g.length ? `${ok} de ${g.length} guia${g.length===1?'':'s'} autorizada${ok===1?'':'s'}` : 'nenhuma guia para forçar'}`
+    + `${m.erro ? ' · ' + esc(m.erro) : ''}${cn.erro ? ' · CNAB não gerado: ' + esc(cn.erro) : arqs ? ' · CNAB: ' + arqs : ''}.`;
+  const det = rest.length ? `<details class="gd-mad"><summary>Ver as ${rest.length} que ficaram</summary><ul>${rest.map(x =>
+    `<li><b>${esc(x.loja)} · NF ${x.nf}</b> (${esc(x.uf||'')}) — ${GD_MAD[x.resultado] || esc(x.resultado)}${x.motivo ? ': ' + esc(x.motivo) : ''}</li>`).join('')}</ul></details>` : '';
+  return `<div class="gd-sit gd-madbox" role="status"><p>${txt}</p>${det}</div>`;
+}
 function gdDesenhar(){
   const c = SZ.dados && SZ.dados.conferencia;
   if (!c || !c.existe) { $('gdArquivos').innerHTML = `<div class="vazio">${c && c.erro ? `Não consegui ler a planilha de GNRE: ${esc(c.erro)}` : 'Nenhuma planilha de GNRE encontrada para hoje.'}</div>`; $('gdEmail').innerHTML = ''; return; }
@@ -2370,6 +2386,7 @@ function gdDesenhar(){
       <p><b>${prontas} guia${prontas===1?'':'s'} disponíve${prontas===1?'l':'is'}</b> para o arquivo${faltam ? ` · ${faltam} ainda sem guia (ficam de fora e entram num próximo arquivo)` : ' · todas as guias do dia estão disponíveis'}.</p></div>
       <button class="btn pri2" type="button" id="gdGerarBtn" ${rodando ? 'disabled' : ''}>${rodando ? 'Gerando no UPDi…' : 'Gerar guias disponíveis'}</button></div>
     ${gdSituacao}
+    ${gdMadrugada()}
     <div class="gd-arqs">${lista.map(a => `<div class="gd-arq">
       <div class="gd-arq-cab"><span class="gd-txt">${a.txt}</span><span class="gd-emp">${a.emp} · ${a.m==='AF'?'Authentic Feet':'Artwalk'}</span></div>
       <b class="gd-vl">${gdBRL(a.vlArq)}</b>
