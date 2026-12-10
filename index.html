@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-09T16:20:33-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-10T10:17:56-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2277,7 +2277,7 @@ function gdAbrirGerar(){
       <b>Atenção: ${pend.length} guia${um?'':'s'} ainda pendente${um?'':'s'} (${brR(tot)})</b>
       <span>${um?'Ela não entra':'Elas não entram'} nos arquivos de agora: o UPDi gera só as guias disponíveis. Depois que ${um?'subir':'subirem'}, gere de novo para um novo arquivo.</span></div></div>
     <ul class="gd-pend">${pend.map(i => { const s = SZ_SIT[i.situacao] || SZ_SIT.naoenviada; return `<li>
-      <b>NF ${esc(i.nf)}</b><span>${esc(i.loja)} · ${esc(i.uf)} · ${brR(i.valor)}</span><span class="gd-pend-arq">${gdArqDaGuia(i.loja)}</span>
+      <b>NF ${esc(i.nf)}</b><span>${esc(i.loja)} · ${esc(i.uf)} · ${brR(i.valor)}${i.deDia ? ' · da planilha de ' + i.deDia.slice(8,10) + '/' + i.deDia.slice(5,7) : ''}</span><span class="gd-pend-arq">${gdArqDaGuia(i.loja)}</span>
       <span class="sz-est ${s.e}"><i aria-hidden="true">${s.i}</i>${s.t}</span></li>`; }).join('')}</ul>
     <p class="gd-dlg-txt">Gerar os arquivos mesmo assim, só com as guias disponíveis?</p>`
     : `<p class="gd-dlg-txt"><span class="sz-est normal"><i aria-hidden="true">✓</i>Todas as guias da planilha de ${gdDM(c && c.dia)} estão disponíveis</span></p>
@@ -2457,11 +2457,14 @@ function szConf(){
   const det = i => i.situacao==='gerada'
     ? (i.geradaEm ? `processada às ${szHora(i.geradaEm).slice(0,5)}${i.geradaEm.slice(0,10)!==new Date().toLocaleDateString('sv-SE') ? ' de ' + i.geradaEm.slice(8,10) + '/' + i.geradaEm.slice(5,7) : ''}` : i.cnabEm ? `pronta no CNAB do UPDi (lista lida às ${szHora(i.cnabEm).slice(0,5)})` : 'com código de barras na planilha')
     : i.tentativas ? `${i.tentativas} tentativa(s) · última às ${szHora(i.ultimo).slice(0,5)}` : 'nenhum envio neste computador';
+  const extra = i => (i.deDia ? ` · <b>da planilha de ${i.deDia.slice(8,10)}/${i.deDia.slice(5,7)}</b>` : '')
+    + (i.valorPlanilha != null ? ` · planilha ${brR(i.valorPlanilha)}, ${i.valor > i.valorPlanilha ? 'multa e juros ' + brR(i.valor - i.valorPlanilha) : 'diferença ' + brR(i.valor - i.valorPlanilha)}` : '');
+  const ant = c.anteriores && c.anteriores.qtd ? ` Inclui <b>${c.anteriores.qtd} guia${c.anteriores.qtd>1?'s':''}</b> da planilha de ${c.anteriores.dias.map(d => d.slice(8,10)+'/'+d.slice(5,7)).join(' e ')} que não ${c.anteriores.qtd>1?'entraram':'entrou'} no arquivo daquele dia (vencimento passado para hoje); depois de gerada, a guia conta pelo valor da SEFAZ, com multa e juros.` : '';
   const sit = i => { const s = SZ_SIT[i.situacao]; return `<span class="sz-est ${s.e}"><i aria-hidden="true">${s.i}</i>${s.t}</span>`; };
   const chipGeral = pend ? `<span class="sz-est instavel"><i aria-hidden="true">!</i>${pend} pendente${pend>1?'s':''}</span>` : `<span class="sz-est normal"><i aria-hidden="true">✓</i>Todas geradas</span>`;
   el.innerHTML = `<section class="sz-conf" aria-labelledby="szConfT">
     <h2 id="szConfT">Conferência das guias · planilha de ${dia}${hoje ? '' : ' (a mais recente)'} ${chipGeral}</h2>
-    <p><b>${n.gerada} de ${c.total}</b> guias geradas. Cruza a planilha ${esc(c.arquivo)} com os lotes processados no UPDI-GNRE; a guia sai da pendência sozinha assim que o lote dela é processado.${fora ? ` ${fora} não entram (DARE-SP e DUA).` : ''}</p>
+    <p><b>${n.gerada} de ${c.total}</b> guias geradas. Cruza a planilha ${esc(c.arquivo)} com os lotes processados no UPDI-GNRE; a guia sai da pendência sozinha assim que o lote dela é processado.${ant}${fora ? ` ${fora} não entram (DARE-SP e DUA).` : ''}</p>
     <div class="sz-conf-nums" role="group" aria-label="Filtrar a conferência">${filtros.map(([k,t,q,cl]) => `<button type="button" class="${cl}" data-c="${k}" aria-pressed="${sel===k}"><b>${q}</b><span>${t}</span></button>`).join('')}</div>
     ${(c.arquivos||[]).length ? `<h3 class="sz-arq-t">Total do dia por arquivo CNAB</h3><div class="sz-arqs">${c.arquivos.map(a => `<div class="sz-arq ${a.faltamQtd ? 'falta' : 'ok'}">
       <span class="nm">${esc(a.nome)}</span><b>${brR(a.total)}</b><span>${a.qtd} guia${a.qtd===1?'':'s'} no dia</span>
@@ -2470,7 +2473,7 @@ function szConf(){
     <div>${lojas.length ? lojas.map(l => {
       const g = grupos[l], tot = g.reduce((s,i) => s + (i.valor||0), 0);
       return `<div class="sz-loja"><h3>${esc(l)} <span>${g.length} guia${g.length>1?'s':''} · ${brR(tot)}</span></h3><ul>${g.map(i =>
-        `<li><b>NF ${i.nf}</b><span>${esc(i.uf)}</span><span class="vl">${brR(i.valor)}</span>${sit(i)}<span class="dt">${det(i)}</span></li>`).join('')}</ul></div>`;
+        `<li><b>NF ${i.nf}</b><span>${esc(i.uf)}</span><span class="vl">${brR(i.valor)}</span>${sit(i)}<span class="dt">${det(i)}${extra(i)}</span></li>`).join('')}</ul></div>`;
     }).join('') : `<div class="vazio">${sel==='pendentes' && !b ? 'Nenhuma guia pendente: todas as guias da planilha foram geradas.' : 'Nenhuma guia neste filtro.'}</div>`}</div>
     <small>Conta como gerada a guia processada no UPDI-GNRE deste computador ou que já está pronta para o arquivo CNAB do UPDi (lista de "CNAB - Gerar Arquivo PGTO", ${Object.keys(c.cnab||{}).length ? Object.entries(c.cnab).map(([m,q]) => `${m==='AWK'?'Artwalk':'Authentic Feet'} lida às ${szHora(q).slice(0,5)}${q.slice(0,10)!==new Date().toLocaleDateString('sv-SE') ? ' de ' + q.slice(8,10) + '/' + q.slice(5,7) : ''}`).join(', ') : 'ainda não lida'}). Guia feita direto no Portal GNRE aparece como "Não enviada".</small>
   </section>`;
