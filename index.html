@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-10T10:29:40-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-10T10:39:13-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1150,8 +1150,30 @@ let olPronto = Promise.resolve();
 if (ONLINE) {
   try { Object.assign(OL, JSON.parse(localStorage.getItem('finhub-online') || '{}'), { url:null }); } catch(e) {}
   if (OL.token && OL.usuario) try { localStorage.setItem('finhub-usuario', OL.usuario); } catch(e) {}
-  olPronto = fetch(`dados/online/tunel.json?_=${Date.now()}`, { cache:'no-store' }).then(r => r.ok ? r.json() : null)
-    .then(t => { OL.url = t && t.url ? t.url.replace(/\/$/, '') : null; }).catch(() => {});
+}
+/* Endereço do túnel (muda quando o computador do escritório religa o túnel). Relido quando uma chamada falha,
+   para reconectar sozinho sem a pessoa precisar recarregar a página (10/12/2026). */
+const OL_FETCH = window.fetch.bind(window);
+function olTunel(){
+  return OL_FETCH(`dados/online/tunel.json?_=${Date.now()}`, { cache:'no-store' }).then(r => r.ok ? r.json() : null)
+    .then(t => { OL.url = t && t.url ? t.url.replace(/\/$/, '') : null; return OL.url; }).catch(() => OL.url);
+}
+if (ONLINE) olPronto = olTunel();
+// Tenta a chamada; se a rede falhar, relê o endereço e tenta de novo (até 3 vezes, com pausa curta).
+// Gravações (POST) só são repetidas se o endereço mudou: aí a primeira com certeza não chegou ao escritório.
+async function olTentar(montar, opt = {}){
+  const leitura = String(opt.method || 'GET').toUpperCase() === 'GET';
+  let ultimo, usado = null;
+  for (let i = 0; i < 3; i++) {
+    if (i) {
+      await new Promise(ok => setTimeout(ok, 2500 * i)); await olTunel();
+      if (!leitura && usado && OL.url === usado) break;
+    }
+    if (!OL.url) { ultimo = new Error('sem endereço'); continue; }
+    usado = OL.url;
+    try { return await OL_FETCH(montar(OL.url), opt); } catch(e) { ultimo = e; }
+  }
+  throw ultimo;
 }
 function olGuardar(){ try { OL.token ? localStorage.setItem('finhub-online', JSON.stringify({ token:OL.token, usuario:OL.usuario, master:OL.master })) : localStorage.removeItem('finhub-online'); } catch(e) {} }
 if (ONLINE) {
@@ -1159,8 +1181,9 @@ if (ONLINE) {
   // Chamada ao computador do escritório pelo túnel, com o login; erros viram texto simples para as telas.
   const olFetch = async (url, opt = {}) => {
     const h = new Headers(opt.headers || {}); h.set('Authorization', `Bearer ${OL.token}`);
+    const base = OL.url, resto = String(url).slice(base.length);
     let r;
-    try { r = await _fetch(url, { ...opt, headers:h, cache:'no-store' }); }
+    try { r = await olTentar(u => u + resto, { ...opt, headers:h, cache:'no-store' }); }
     catch(e) { throw new Error('O computador do escritório não está acessível agora (pode estar desligado ou sem internet). Tente de novo em alguns minutos.'); }
     if (r.status === 401) { OL.token = null; olGuardar(); location.reload(); }   // sessão vencida: volta para o login
     if (r.ok) return r;
@@ -1176,6 +1199,7 @@ if (ONLINE) {
     if (/:8766(\/|$)/.test(url) && olPode(met, url)) return olFetch(`${OL.url}/online/r${olRota(url)}`, opt);
     // Os dados (faturamento, guias, aluguel...) vêm do escritório pelo túnel, só com login
     if (met === 'GET' && /^dados\//.test(url) && !/^dados\/online\/tunel\.json/.test(url)) {
+      if (OL.token && !OL.url) await olTunel();
       if (!OL.token || !OL.url) return Promise.reject(new Error(OL.token ? 'O computador do escritório não está acessível agora. Tente de novo em alguns minutos.' : MSG_ENTRAR));
       return olFetch(`${OL.url}/${url.split('?')[0]}`);
     }
@@ -1232,9 +1256,10 @@ async function olSair(){
 // Diálogo de acesso: entrar · primeiro acesso · esqueci a senha · acessos (master)
 async function olChamar(rota, corpo){
   await olPronto;
+  if (!OL.url) await olTunel();
   if (!OL.url) throw new Error('O computador do escritório não está acessível agora. Tente de novo em alguns minutos.');
   let r;
-  try { r = await fetch(`${OL.url}${rota}`, { method:'POST', headers:{ 'Content-Type':'application/json', ...(OL.token ? { Authorization:`Bearer ${OL.token}` } : {}) }, body:JSON.stringify(corpo) }); }
+  try { r = await olTentar(u => `${u}${rota}`, { method:'POST', headers:{ 'Content-Type':'application/json', ...(OL.token ? { Authorization:`Bearer ${OL.token}` } : {}) }, body:JSON.stringify(corpo) }); }
   catch(e) { throw new Error('O computador do escritório não está acessível agora. Tente de novo em alguns minutos.'); }
   const t = await r.text(); let d = {}; try { d = JSON.parse(t); } catch(e) {}
   if (!r.ok) { const err = new Error(d.erro || `erro ${r.status}`); err.dados = d; throw err; }
@@ -1306,7 +1331,16 @@ function olAbrir(modo){
   $('olX').onclick = $('olCancel').onclick = () => dlg.close();
   dlg.oncancel = ev => { if (!OL.token) ev.preventDefault(); };
   if (!dlg.open) dlg.showModal();
-  olPronto.then(() => { if (!OL.url && !err.textContent) err.textContent = 'O computador do escritório está fora do ar agora: o acesso online volta quando ele for ligado.'; });
+  const MSG_FORA = 'O computador do escritório está fora do ar agora: o acesso online volta quando ele for ligado.';
+  olPronto.then(() => { if (!OL.url && !err.textContent) err.textContent = MSG_FORA; });
+  // continua procurando o endereço enquanto o diálogo estiver aberto: some o aviso quando o escritório voltar
+  clearInterval(olAbrir._busca);
+  olAbrir._busca = setInterval(async () => {
+    if (!dlg.open) return clearInterval(olAbrir._busca);
+    const u = await olTunel();
+    if (u && err.textContent === MSG_FORA) err.textContent = '';
+    if (!u && !err.textContent) err.textContent = MSG_FORA;
+  }, 20000);
   const foco = $('olCorpo').querySelector('select, input'); if (foco && modo !== 'acessos') foco.focus();
 }
 
