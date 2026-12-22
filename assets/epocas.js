@@ -107,9 +107,8 @@
   /* ---------- Estado ---------- */
   let previa = null;
   try { previa = new URLSearchParams(location.search).get('epoca'); } catch(e) {}
-  const ligado = () => { try { return localStorage.getItem('finhub-enfeites') !== 'nao'; } catch(e) { return true; } };
   const tema = () => previa ? TEMAS.find(t => t.id === previa) || null : daData(hoje0());
-  const ativo = () => previa || ligado() ? tema() : null;
+  const ativo = tema;
 
   function aplicar(){
     document.querySelectorAll('.ep-varal,.ep-fundo,.ep-login,.ep-saud').forEach(e => e.remove());
@@ -141,10 +140,8 @@
     // só ao fundo, no espaço vazio ao lado do título (não empurra os módulos)
     document.querySelectorAll('.ep-topo').forEach(e => e.innerHTML = t ? `<span><b>${t.titulo}</b>${frase(t)}</span>${boneco('ok', t.ac)}<div class="ep-cena">${t.cena}</div>` : '');
     const nomes = TEMAS.filter(x => !x.oculto);
-    rod.innerHTML = (tema() ? `<button class="btn" type="button" id="epLiga">${ligado() ? 'Desligar enfeites' : 'Ligar enfeites da época'}</button>` : '')
-      + (eu === 'MATHEUS' ? `<label for="epVer">Ver outro tema</label><select id="epVer"><option value="">Automático, pela data</option>${nomes.map(x => `<option value="${x.id}" ${previa === x.id ? 'selected' : ''}>${x.nome}</option>`).join('')}</select>` : '');
-    const l = document.getElementById('epLiga'), v = document.getElementById('epVer');
-    if (l) l.onclick = () => { const on = ligado(); try { localStorage.setItem('finhub-enfeites', on ? 'nao' : 'sim'); } catch(e) {} previa = null; aplicar(); document.getElementById('epLiga')?.focus(); };
+    rod.innerHTML = (eu === 'MATHEUS' ? `<label for="epVer">Ver outro tema</label><select id="epVer"><option value="">Automático, pela data</option>${nomes.map(x => `<option value="${x.id}" ${previa === x.id ? 'selected' : ''}>${x.nome}</option>`).join('')}</select>` : '');
+    const v = document.getElementById('epVer');
     if (v) v.onchange = () => { previa = v.value || null; aplicar(); document.getElementById('epVer')?.focus(); };
   }
   addEventListener('scroll', () => document.documentElement.classList.toggle('ep-rolou', scrollY > 12), { passive:true });
