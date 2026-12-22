@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-22T11:55:16-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-22T13:54:38-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2442,10 +2442,16 @@ function gdEmailRender(){
     : e.faltam.length ? `<span class="sz-est instavel"><i aria-hidden="true">!</i>Faltam arquivos</span> ${e.faltam.map(esc).join(', ')} ainda não ${e.faltam.length===1?'foi gerado':'foram gerados'} hoje.`
     : `<span class="sz-est normal"><i aria-hidden="true">✓</i>Pronto para enviar</span> Os 4 arquivos de hoje estão anexados.`;
   const dup = n => e.anexos.filter(a => a.nome===n).length > 1;
+  const au = e.auto || {}, auMot = (au.motivos||[]).map(esc).join('; ');
+  const auto = !e.auto ? '' : !au.ligado ? 'Envio automático desligado: o e-mail sai só pelo botão.'
+    : env ? '' : au.estado==='travado' ? `<span class="sz-est fora"><i aria-hidden="true">✕</i>Envio automático travado</span> ${auMot}.`
+    : au.estado==='incerto' || au.estado==='enviando' || au.estado==='erro' ? `<span class="sz-est instavel"><i aria-hidden="true">!</i>Confira nos enviados do Outlook</span> O envio automático não teve confirmação${auMot ? ' ('+auMot+')' : ''}. Veja se o e-mail saiu antes de usar o botão.`
+    : au.estado==='sem_outlook' ? '<span class="sz-est instavel"><i aria-hidden="true">!</i>Outlook fechado</span> O envio automático tenta de novo às 06:30 e às 08:00.'
+    : 'Envio automático ligado: sai sozinho quando a rotina gera os arquivos com todas as guias. Se faltar alguma, trava e avisa.';
   el.innerHTML = `<section class="gd-painel" aria-labelledby="gdMailT">
     <div class="gd-topo"><div><h2 id="gdMailT">E-mail para o Rodrigo</h2><p>Mesmo padrão do e-mail de 07/12, enviado pelo seu Outlook com a sua assinatura. Valores dos arquivos gerados hoje.</p></div>
       <button class="btn pri2" type="button" id="gdMailBtn" ${rodando || !e.anexos.length ? 'disabled' : ''}>${rodando ? 'Enviando…' : 'Enviar e-mail dos arquivos para o Rodrigo'}</button></div>
-    <p class="gd-sit" role="status">${sit}</p>
+    <p class="gd-sit" role="status">${sit}</p>${auto ? `<p class="gd-sit">${auto}</p>` : ''}
     <div class="gd-msg">
       <div class="gd-cab"><div><span>Assunto</span><b>${esc(e.assunto)}</b></div><div><span>Para</span>${e.para.map(gdNome).map(esc).join('; ')}</div><div><span>Cc</span>${e.cc.map(gdNome).map(esc).join('; ')}</div>
         <div class="gd-anexos">${e.anexos.length ? e.anexos.map(a => `<span>${esc(a.nome)}${dup(a.nome) ? ' · ' + gdHM(a.hora) : ''}</span>`).join('') : '<span>sem anexos</span>'}</div></div>
