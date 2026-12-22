@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-22T14:50:16-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-22T16:46:31-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -843,6 +843,8 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
 </style>
 <link rel="stylesheet" href="assets/epocas.css?v=5">
 <script src="assets/epocas.js?v=5" defer></script>
+<link rel="stylesheet" href="assets/boletim.css?v=1">
+<script src="assets/boletim.js?v=1" defer></script>
 <script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
 </head>
 <body>
@@ -1360,6 +1362,7 @@ function olAbrir(modo){
         : modo === 'primeiro' ? await olChamar('/online/primeiro-acesso', { usuario:v('olUsu'), email:v('olEmail'), senha:$('olSenha1').value })
         : await olChamar('/online/redefinir', { usuario:v('olUsu'), codigo:v('olCodigo'), senha:$('olSenha1').value });
       Object.assign(OL, { token:d.token, usuario:d.usuario, master:!!d.master }); olGuardar();
+      try { sessionStorage.setItem('finhub-boletim-login', '1'); } catch(e) {}   // o robozinho dá o boletim depois do login
       setUser(d.usuario); location.reload();   // recarrega já com o login: as telas leem os dados pelo túnel
     } catch(ex) {
       err.textContent = ex.message;
@@ -3396,6 +3399,8 @@ function abrirPeloEndereco(){ const f = PAINEL_MODULOS[location.hash.slice(1)]; 
 abrirPeloEndereco();
 addEventListener('DOMContentLoaded', () => { if (window.FESTAS) FESTAS.aplicar(); if (AU.dados && $('screenAutom').classList.contains('active')) renderAutomacoes(); });
 window.addEventListener('hashchange', abrirPeloEndereco);
+window.PAINEL_TEM = m => !!PAINEL_MODULOS[m];   // usados pelo boletim (assets/boletim.js)
+window.PAINEL_IR = m => { if (location.hash === '#' + m) abrirPeloEndereco(); else location.hash = m; };
 try { new BroadcastChannel('finhub-painel').onmessage = e => { const m = e.data && e.data.abrir;
   if (m && PAINEL_MODULOS[m]) { if (location.hash === '#' + m) abrirPeloEndereco(); else location.hash = m; } }; } catch(e) {}
 </script>
