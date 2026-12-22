@@ -65,8 +65,8 @@
 @keyframes epChama{from{transform:scale(1,.94) skewX(-2deg)}to{transform:scale(.96,1.05) skewX(2deg)}}
 
 .ep-fundo{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;display:none}
-/* só nas telas sem tabelas: início, escolha do nome e Automações */
-body:has(#screenUser.active) .ep-fundo,body:has(#screenModules.active) .ep-fundo,body:has(#screenAutom.active) .ep-fundo{display:block}
+/* só nas telas sem tabelas: início e Automações */
+body:has(#screenModules.active) .ep-fundo,body:has(#screenAutom.active) .ep-fundo{display:block}
 .ep-fundo i{position:absolute;top:-40px;opacity:.85;animation:epCai linear infinite}
 .ep-fundo.sobe i{animation-name:epSobe}
 .ep-fundo svg{display:block;width:100%;height:auto}
@@ -76,7 +76,7 @@ body:has(#screenUser.active) .ep-fundo,body:has(#screenModules.active) .ep-fundo
 
 .ep-cena svg{display:block;width:100%;height:auto}
 /* desenho ao fundo, no espaço vazio ao lado do título */
-#screenModules,#screenUser{position:relative}
+#screenModules{position:relative}
 .ep-topo{position:absolute;z-index:-1;right:0;top:-6px;display:flex;align-items:flex-end;gap:10px;pointer-events:none}
 .ep-topo:empty{display:none}
 .ep-topo .bn{width:64px}.ep-topo .ep-cena{width:112px}
@@ -95,7 +95,7 @@ body:has(#screenUser.active) .ep-fundo,body:has(#screenModules.active) .ep-fundo
 .ep-rodape select{min-height:40px}
 .ep-rodape:empty{display:none}
 @media (max-width:900px){.ep-topo span{display:none}}
-@media (max-width:640px){.ep-topo .bn,#screenUser .ep-topo{display:none}.ep-topo .ep-cena{width:92px}}
+@media (max-width:640px){.ep-topo .bn{display:none}.ep-topo .ep-cena{width:92px}}
 @media (max-width:760px){.portao .ep-login{right:12px;bottom:10px;gap:6px}.portao .ep-login .bn{width:52px}.portao .ep-login .ep-cena{width:84px}.portao .ep-saud{font-size:13px;padding-right:120px}}
 @media (max-height:640px) and (min-width:761px){.portao .ep-login .bn{width:76px}.portao .ep-login .ep-cena{width:130px}}
 @media (prefers-reduced-motion:reduce){.bn *,.ep-varal i::after,.ep-pisca,.ep-chama{animation:none!important}.ep-fundo{display:none!important}}

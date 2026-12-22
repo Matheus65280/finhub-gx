@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-22T11:49:33-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-22T11:55:16-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -831,7 +831,7 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
 .al-avl{margin:0 0 12px;padding:12px 16px;border:1px solid var(--gx-border);border-left:4px solid var(--gx-warning);border-radius:var(--gx-radius-md,8px);background:var(--gx-surface);font-size:14px}
 .al-avl b{display:block;color:var(--gx-warning);margin-bottom:2px}
 </style>
-<link rel="stylesheet" href="assets/epocas.css?v=4">
+<link rel="stylesheet" href="assets/epocas.css?v=5">
 <script src="assets/epocas.js?v=5" defer></script>
 <script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
 </head>
@@ -849,13 +849,6 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
 <div class="vpn-ind" id="vpnInd" role="status" aria-live="polite"><span class="bola" aria-hidden="true"></span><span id="vpnTxt"></span></div>
 
 <main><div class="wrap">
-  <section class="screen active" id="screenUser">
-    <div class="ep-topo" aria-hidden="true"></div>
-    <h1>Quem está acessando?</h1>
-    <p class="sub">Selecione seu nome para registrarmos quem está fazendo cada atividade.</p>
-    <div class="users" id="users"></div>
-  </section>
-
   <section class="screen" id="screenModules">
     <div class="ep-topo" aria-hidden="true"></div>
     <h1 id="greeting">Olá!</h1>
@@ -1142,6 +1135,8 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
    Desde 08/12/2026 ela só abre com login: os dados NÃO são publicados, vêm do computador do escritório pelo
    túnel (servidor/online.py). No computador do escritório nada disso muda. */
 const ONLINE = window.FINHUB_ONLINE === true;
+// Outro PC da rede (http://<IP>:8765): o servidor de login só atende este computador, então segue para a versão online
+if (!ONLINE && !['localhost', '127.0.0.1'].includes(location.hostname)) location.replace('https://matheus65280.github.io/finhub-gx/' + location.hash);
 const MSG_ONLINE = 'Na versão online o FinHub é só para consulta.\n\nPara gerar ou imprimir guias, imprimir notas, salvar valores ou prorrogar no F360, use o FinHub no computador do escritório.';
 const MSG_ENTRAR = 'Entre com seu usuário e senha para usar o FinHub online.';
 function avisoOnline(){ alert(OL.token ? MSG_ONLINE : `${MSG_ONLINE}\n\n${MSG_ENTRAR}`); }
@@ -1157,7 +1152,9 @@ const olRota = url => String(url).replace(/^https?:\/\/[^/]+:8766/, '');
 const olTudo = () => !!OL.token && ['MATHEUS','VIVIAN'].includes(OL.usuario);   // Vivian liberada em 08/12/2026
 const olPode = (met, url) => !!(OL.token && OL.url) && (olTudo() || OL_COMUNS.some(([m, rx]) => m === met && rx.test(olRota(url).split('?')[0])));
 let olPronto = Promise.resolve();
-if (ONLINE) {
+// Desde 22/12/2026 (pedido do usuário) o login vale também no computador do escritório: não existe mais a tela
+// "Quem está acessando?". No escritório só a conferência da senha usa o servidor/online.py (porta 8768); o resto não muda.
+{
   try { Object.assign(OL, JSON.parse(localStorage.getItem('finhub-online') || '{}'), { url:null }); } catch(e) {}
   if (OL.token && OL.usuario) try { localStorage.setItem('finhub-usuario', OL.usuario); } catch(e) {}
 }
@@ -1165,10 +1162,14 @@ if (ONLINE) {
    para reconectar sozinho sem a pessoa precisar recarregar a página (10/12/2026). */
 const OL_FETCH = window.fetch.bind(window);
 function olTunel(){
+  if (!ONLINE) {   // no escritório: direto no servidor de login deste computador
+    const u = `http://${location.hostname || '127.0.0.1'}:8768`;
+    return OL_FETCH(`${u}/online/ping`, { cache:'no-store' }).then(r => { OL.url = r.ok ? u : null; return OL.url; }).catch(() => { OL.url = null; return null; });
+  }
   return OL_FETCH(`dados/online/tunel.json?_=${Date.now()}`, { cache:'no-store' }).then(r => r.ok ? r.json() : null)
     .then(t => { OL.url = t && t.url ? t.url.replace(/\/$/, '') : null; return OL.url; }).catch(() => OL.url);
 }
-if (ONLINE) olPronto = olTunel();
+olPronto = olTunel();
 // Tenta a chamada; se a rede falhar, relê o endereço e tenta de novo (até 3 vezes, com pausa curta).
 // Gravações (POST) só são repetidas se o endereço mudou: aí a primeira com certeza não chegou ao escritório.
 async function olTentar(montar, opt = {}){
@@ -1251,12 +1252,15 @@ if (ONLINE) {
     if (el.classList.contains('imp') && olTudo()) return;
     if (el.classList.contains('imp') || /:8766|\.pdf(\?|$)|\/pdf\//i.test(href)) { e.preventDefault(); e.stopImmediatePropagation(); avisoOnline(); }
   }, true);
-  document.addEventListener('DOMContentLoaded', () => {
-    olFaixa();
-    document.body.appendChild($('olDlg'));   // fora do <main>, que fica escondido até o login
-    if (!OL.token) { document.body.classList.add('ol-trancado'); olAbrir('entrar'); }   // sem login, nada aparece
-  });
 }
+document.addEventListener('DOMContentLoaded', () => {
+  olFaixa();
+  document.body.appendChild($('olDlg'));   // fora do <main>, que fica escondido até o login
+  if (!OL.token) { document.body.classList.add('ol-trancado'); olAbrir('entrar'); return; }   // sem login, nada aparece
+  // no escritório: sessão vencida (24 h) volta para o login
+  if (!ONLINE) olPronto.then(u => u && OL_FETCH(`${u}/online/eu`, { headers:{ Authorization:`Bearer ${OL.token}` }, cache:'no-store' })
+    .then(r => { if (r.status === 401) { OL.token = null; olGuardar(); location.reload(); } }).catch(() => {}));
+});
 // Sem faixa de aviso (pedido do usuário, 08/12/2026): só mantém o nome escolhido igual ao do login.
 function olFaixa(){
   if (OL.token && getUser() !== OL.usuario) { setUser(OL.usuario); enter(OL.usuario); }
@@ -1343,7 +1347,7 @@ function olAbrir(modo){
   $('olX').onclick = $('olCancel').onclick = () => dlg.close();
   dlg.oncancel = ev => { if (!OL.token) ev.preventDefault(); };
   if (!dlg.open) dlg.showModal();
-  const MSG_FORA = 'O computador do escritório está fora do ar agora: o acesso online volta quando ele for ligado.';
+  const MSG_FORA = ONLINE ? 'O computador do escritório está fora do ar agora: o acesso online volta quando ele for ligado.' : 'O servidor de login não respondeu. Ele volta sozinho em até 5 minutos.';
   olPronto.then(() => { if (!OL.url && !err.textContent) err.textContent = MSG_FORA; });
   // continua procurando o endereço enquanto o diálogo estiver aberto: some o aviso quando o escritório voltar
   clearInterval(olAbrir._busca);
@@ -1397,11 +1401,6 @@ function setUser(u){ try{ u ? localStorage.setItem("finhub-usuario",u) : localSt
 
 /* Telas */
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); }
-
-function renderUsers(){
-  $('users').innerHTML = USERS.map(u=>`<button class="user" data-user="${u}"><span class="ini">${initials(u)}</span><b>${u}</b></button>`).join('');
-  $('users').querySelectorAll('.user').forEach(b=>b.onclick=()=>{ setUser(b.dataset.user); enter(b.dataset.user); });
-}
 
 function renderModules(){
   $('modules').innerHTML = MODULES.filter(m => !m.soMatheus || getUser() === 'MATHEUS').map(m=>{ const loc = m.locked || (ONLINE && m.soLocal && !olTudo()); return `
@@ -3253,23 +3252,22 @@ $('ecEnviar').onclick = async () => {
 })();
 
 function enter(u){
-  $('who').innerHTML = `<span>Olá, <b>${u}</b></span><button class="btn" id="sair" type="button">${ONLINE ? 'Sair' : 'Trocar usuário'}</button>`;
-  $('sair').onclick = ONLINE ? olSair : ()=>{ setUser(null); $('who').innerHTML=''; show('screenUser'); };
-  if (ONLINE && OL.token && OL.master) { $('sair').insertAdjacentHTML('beforebegin', '<button class="btn" id="olAcessos" type="button">Acessos</button>'); $('olAcessos').onclick = () => olAbrir('acessos'); }
+  $('who').innerHTML = `<span>Olá, <b>${u}</b></span><button class="btn" id="sair" type="button">Sair</button>`;
+  $('sair').onclick = olSair;
+  if (OL.token && OL.master) { $('sair').insertAdjacentHTML('beforebegin', '<button class="btn" id="olAcessos" type="button">Acessos</button>'); $('olAcessos').onclick = () => olAbrir('acessos'); }
   $('greeting').textContent = `Olá, ${cap(u.split(' ')[0])}!`;
   renderModules();
   show('screenModules');
 }
-function irInicio(){ const u=getUser(); if(u && USERS.includes(u)) enter(u); else show('screenUser'); }
+function irInicio(){ const u=getUser(); if(OL.token && u && USERS.includes(u)) enter(u); }   // sem login, só a tela de entrada
 
-renderUsers();
 irInicio();
 
 // Painel FinHub da área de trabalho (servidor/painel_desktop.py): abre um módulo pelo endereço
 // (#faturamento, #f360, #automacoes, #encontro, #gnre-es, #aluguel, #gnre-diaria; #status-sefaz abre a GNRE diária) ou por aviso do painel. Só navegação.
 const PAINEL_MODULOS = { faturamento:()=>abrirFaturamento(), f360:()=>abrirConfF360(), automacoes:()=>abrirAutomacoes(),
   encontro:()=>abrirEncontro(), 'gnre-es':()=>abrirGnreEs(), aluguel:()=>abrirAluguel(), 'status-sefaz':()=>abrirGnreDiaria(), 'gnre-diaria':()=>abrirGnreDiaria() };
-function abrirPeloEndereco(){ const f = PAINEL_MODULOS[location.hash.slice(1)]; const u = getUser(); if (f && u && USERS.includes(u)) f(); }
+function abrirPeloEndereco(){ const f = PAINEL_MODULOS[location.hash.slice(1)]; const u = getUser(); if (f && OL.token && u && USERS.includes(u)) f(); }
 abrirPeloEndereco();
 addEventListener('DOMContentLoaded', () => { if (window.FESTAS) FESTAS.aplicar(); if (AU.dados && $('screenAutom').classList.contains('active')) renderAutomacoes(); });
 window.addEventListener('hashchange', abrirPeloEndereco);
