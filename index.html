@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-22T13:58:21-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-22T14:17:58-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -398,6 +398,14 @@ dialog.cfg .dh button{color:var(--gx-muted)}
 .kpi .v.up{color:var(--gx-success)}.kpi .v.down{color:var(--gx-danger)}
 /* Faturamento: separação por empresa (Xambre Comércio · Xambre MG · Macca) */
 .kpis.emps:empty{display:none}
+.rt-abas .kpi[aria-pressed="true"]{border-color:var(--gx-primary);box-shadow:inset 0 3px 0 var(--gx-primary)}
+.rt-abas .kpi .v{font-size:21px}
+.rt-acoes{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-end}
+.rt-aviso{color:var(--gx-warning,#B45309);font-weight:600;margin:0 0 12px}
+.rt-aviso:empty{display:none}
+.rt-tab{max-width:920px;max-height:none}
+.tabfat .rt-emp{text-align:left;color:var(--gx-muted);white-space:normal;min-width:130px}
+@media (max-width:767px){.rt-tab th.loja,.rt-tab td.loja{min-width:0;max-width:150px;white-space:normal}.rt-tab .cod{display:block}.tabfat .rt-emp{display:none}.rt-acoes{width:100%}.rt-acoes .btn{flex:1}}
 .kpi.emp{font:inherit;text-align:left;cursor:pointer;color:var(--gx-text);transition:border-color .2s,box-shadow .2s}
 .kpi.emp:hover{border-color:var(--gx-primary)}
 .kpi.emp:focus-visible{outline:2px solid var(--gx-primary);outline-offset:2px}
@@ -876,6 +884,21 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
     <div class="tabfat" id="fTabela"></div>
   </section>
 
+  <section class="screen" id="screenRateio">
+    <button class="voltar" type="button" onclick="irInicio()">‹ Voltar aos módulos</button>
+    <h1>Rateio mensal</h1>
+    <p class="sub">Faturamento do mês e a porcentagem de cada loja, nos 4 rateios. Os valores são os mesmos do módulo Faturamento.</p>
+    <div class="barra">
+      <div><label for="rtMes">Mês</label><select id="rtMes"></select></div>
+      <div class="rt-acoes"><button class="btn" type="button" id="rtXls">Baixar planilha (.xls)</button><button class="btn" type="button" id="rtPrint">Imprimir os 4</button></div>
+      <div class="atual" id="rtAtual"></div>
+    </div>
+    <p class="rt-aviso" id="rtAviso" role="status"></p>
+    <div class="kpis rt-abas" id="rtAbas"></div>
+    <h2 class="sec" id="rtTit"></h2>
+    <div class="tabfat rt-tab" id="rtTabela"></div>
+  </section>
+
   <section class="screen" id="screenLoja">
     <button class="voltar" type="button" onclick="abrirFaturamento()">‹ Voltar ao faturamento de todas as lojas</button>
     <h1 id="lTitulo">Loja</h1>
@@ -1147,7 +1170,7 @@ function avisoOnline(){ alert(OL.token ? MSG_ONLINE : `${MSG_ONLINE}\n\n${MSG_EN
    Aluguel complementar; MATHEUS (master) altera tudo. O servidor confere tudo de novo: aqui é só o caminho. */
 const OL = { url:null, token:null, usuario:null, master:false };
 const OL_COMUNS = [['GET',/^\/encontro$/],['GET',/^\/encontro\/planilha\/[\w-]+$/],
-  ['POST',/^\/encontro\/(lancamento|excluir|planilha|planilha\/ler|planilha\/confirmar)$/],['POST',/^\/aluguel\/(config|valores|boleto)$/],['GET',/^\/notas$/]];
+  ['POST',/^\/encontro\/(lancamento|excluir|planilha|planilha\/ler|planilha\/confirmar)$/],['POST',/^\/aluguel\/(config|valores|boleto)$/],['GET',/^\/notas$/],['POST',/^\/rateio\/planilha$/]];
 const olRota = url => String(url).replace(/^https?:\/\/[^/]+:8766/, '');
 const olTudo = () => !!OL.token && ['MATHEUS','VIVIAN'].includes(OL.usuario);   // Vivian liberada em 08/12/2026
 const olPode = (met, url) => !!(OL.token && OL.url) && (olTudo() || OL_COMUNS.some(([m, rx]) => m === met && rx.test(olRota(url).split('?')[0])));
@@ -1371,11 +1394,11 @@ const MODULES = [
   { id:"aluguel-complementar", title:"Aluguel complementar",  locked:false, icon:"building", abrir:()=>abrirAluguel() },
   { id:"encontro-contas-4849", title:"Encontro de contas 48/49", locked:false, icon:"swap", abrir:()=>abrirEncontro() },
   { id:"faturamento",          title:"Faturamento",           locked:false, icon:"chart", abrir:()=>abrirFaturamento() },
+  { id:"rateio-mensal",        title:"Rateio mensal",         locked:false, icon:"percent", abrir:()=>abrirRateio() },
   { id:"automacoes",           title:"Automações",            locked:false, soMatheus:true, icon:"pulse", abrir:()=>abrirAutomacoes() },
   { id:"conferir-f360",        title:"Conferir nota no F360", locked:false, icon:"scan", abrir:()=>abrirConfF360() },
   { id:"prorrogacao-f360",     title:"Prorrogação de notas F360", locked:false, soLocal:true, icon:"calendar", abrir:()=>abrirProrrogacao() },
   { id:"boletos-deposito",     title:"Boletos de depósito",   locked:true, icon:"boleto" },
-  { id:"abatimento-massa",     title:"Abatimento em massa",   locked:true, icon:"percent" },
 ];
 
 const ICONS = {
@@ -1603,6 +1626,89 @@ function kpisHTML({titulo,total,sub,totF,totD,melhor,mes,ano,diasCom,extra=''}){
     <div class="kpi"><div class="l">Digital</div><div class="v">${brl(totD)}</div><div class="s">${pct(totD,totF+totD)}% do total</div></div>
     <div class="kpi"><div class="l">Melhor dia</div><div class="v">${melhor?brl(melhor.v):'–'}</div><div class="s">${melhor?`${dd(melhor.d)}/${dd(mes)} · ${SEM[new Date(ano,mes-1,melhor.d).getDay()]}`:''}</div></div>
     <div class="kpi"><div class="l">Média por dia com venda</div><div class="v">${brl(diasCom?total/diasCom:0)}</div><div class="s">${diasCom} dias com venda</div></div>${extra}`;
+}
+
+/* ================= RATEIO MENSAL (22/12/2026, pedido do usuário) =================
+   Faturamento do mês (física + digital) e o % de cada loja, em 4 bases. Usa os dados do módulo Faturamento.
+   "Xambre" = tudo que não é Macca (inclui os dias de Xambre MG). Loja sem faturamento no mês não entra. */
+const RT = { per:null, aba:0 };
+const RT_SEM = ['AFEET-49','AWALK-48'];
+const RT_TIPOS = [
+  { nome:'Faturamento geral', aba:'1 Geral',         nota:'Todas as lojas',                       ok:() => true },
+  { nome:'Sem as lojas 48 e 49', aba:'2 Sem 48 e 49', nota:'Todas, menos AWALK 48 e AFEET 49',    ok:l => !RT_SEM.includes(`${l.marca}-${parseInt(l.cod,10)}`) },
+  { nome:'Só lojas Xambre', aba:'3 Xambre',          nota:'Todas, menos as lojas Macca',          ok:(l,a,m) => empresaDe(l.marca, l.cod, a, m, 1)!=='MACCA' },
+  { nome:'Só lojas Macca', aba:'4 Macca',            nota:'Apenas as lojas do CNPJ da Macca',     ok:(l,a,m) => empresaDe(l.marca, l.cod, a, m, 1)==='MACCA' },
+];
+const rtPct = c => (c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+/* % em centésimos, fechando exatamente 100,00%: arredonda para baixo e dá o que falta às maiores sobras. */
+function rtPercentuais(vals){
+  const tot = vals.reduce((a,b)=>a+b,0); if (!tot) return vals.map(()=>0);
+  const ex = vals.map(v => v/tot*10000), p = ex.map(Math.floor);
+  const falta = 10000 - p.reduce((a,b)=>a+b,0);
+  ex.map((v,i)=>[v-p[i],i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,falta).forEach(([,i])=>p[i]++);
+  return p;
+}
+function rtCalcular(per){
+  const [ano, mes] = per.split('-').map(Number), lojas = [];
+  Object.keys(FAT.dados).forEach(k => { const a = FAT.dados[k][ano]; if (!a) return;
+    a.lojas.forEach(l => { const v = (l.meses[mes]||[]).reduce((s,p)=>s+p[1]+p[2],0); if (v) lojas.push({ l, v, emp:empresaTxt(l, ano, mes) }); }); });
+  lojas.sort((a,b)=>a.l.marca.localeCompare(b.l.marca) || a.l.cod-b.l.cod);
+  return RT_TIPOS.map(t => { const ls = lojas.filter(x=>t.ok(x.l, ano, mes)), p = rtPercentuais(ls.map(x=>x.v));
+    return { ...t, total:ls.reduce((s,x)=>s+x.v,0), linhas:ls.map((x,i)=>({ ...x, p:p[i] })) }; });
+}
+const rtMesTxt = per => { const [a,m] = per.split('-'); return `${MESES[+m-1]} de ${a}`; };
+function rtTabela(r){
+  const marcas = [...new Set(r.linhas.map(x=>x.l.marca))], som = (ls,c) => ls.reduce((s,x)=>s+x[c],0);
+  return `<table><thead><tr><th class="loja">Loja</th><th>Faturamento</th><th>% do rateio</th><th class="rt-emp">Empresa</th></tr></thead><tbody>${marcas.map(k => {
+    const ls = r.linhas.filter(x=>x.l.marca===k);
+    return `<tr class="grupo"><td class="loja">${MARCAS[k]}</td><td colspan="3"></td></tr>${ls.map(x=>`<tr><td class="loja" title="${x.l.rot} · ${esc(x.l.nome)}"><span class="cod">${x.l.rot}</span>${esc(x.l.nome)}</td><td>${brl(x.v)}</td><td><b>${rtPct(x.p)}</b></td><td class="rt-emp">${esc(x.emp)}</td></tr>`).join('')}
+    <tr class="sub"><td class="loja">Total ${MARCAS[k]} (${ls.length} lojas)</td><td>${brl(som(ls,'v'))}</td><td>${rtPct(som(ls,'p'))}</td><td class="rt-emp"></td></tr>`; }).join('')}
+    <tr class="geral"><td class="loja">TOTAL DO RATEIO (${r.linhas.length} lojas)</td><td>${brl(r.total)}</td><td>${rtPct(som(r.linhas,'p'))}</td><td class="rt-emp"></td></tr></tbody></table>`;
+}
+const rtAndamento = () => { const h = new Date(); return RT.per === `${h.getFullYear()}-${dd(h.getMonth()+1)}`; };
+async function abrirRateio(){
+  show('screenRateio'); window.scrollTo(0,0);
+  if (!FAT.dados || !Object.keys(FAT.dados).length) { $('rtTabela').innerHTML = '<div class="vazio">Carregando o faturamento…</div>'; FAT.dados = await carregarFaturamento(); }
+  const pers = periodosComDados();
+  if (!pers.length) { $('rtAbas').innerHTML = ''; $('rtTabela').innerHTML = '<div class="vazio">Não consegui carregar o faturamento. Atualize a página e tente de novo.</div>'; return; }
+  const h = new Date(), cur = `${h.getFullYear()}-${dd(h.getMonth()+1)}`;
+  if (!pers.includes(RT.per)) RT.per = pers.filter(p=>p<cur).pop() || pers[pers.length-1];   // abre no último mês fechado
+  $('rtMes').innerHTML = pers.slice().reverse().map(p=>`<option value="${p}" ${p===RT.per?'selected':''}>${rtMesTxt(p).replace(' de ',' / ')}${p===cur?' (em andamento)':''}</option>`).join('');
+  $('rtMes').onchange = e => { RT.per = e.target.value; renderRateio(); };
+  $('rtXls').onclick = rtBaixar; $('rtPrint').onclick = rtImprimir;
+  $('rtAtual').innerHTML = FAT.coletado ? `Dados do UPDi coletados em<br><b>${new Date(FAT.coletado).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</b>` : '';
+  renderRateio();
+}
+function renderRateio(){
+  const rs = RT.dados = rtCalcular(RT.per), r = rs[RT.aba];
+  $('rtAviso').textContent = rtAndamento() ? 'Atenção: este mês ainda não fechou. Os valores e as porcentagens vão mudar até o fim do mês.' : '';
+  $('rtAbas').innerHTML = rs.map((x,i)=>`<button type="button" class="kpi emp" data-i="${i}" aria-pressed="${i===RT.aba}"><div class="l">${i+1} · ${x.nome}</div><div class="v">${brl(x.total)}</div><div class="s">${x.linhas.length} lojas · ${x.nota}</div></button>`).join('');
+  $('rtAbas').querySelectorAll('button').forEach(b=>b.onclick=()=>{ RT.aba=+b.dataset.i; renderRateio(); $('rtAbas').querySelector('[aria-pressed="true"]').focus({preventScroll:true}); });
+  $('rtTit').innerHTML = `Rateio ${RT.aba+1}: ${r.nome} <small>${rtMesTxt(RT.per)}</small>`;
+  $('rtTabela').innerHTML = r.linhas.length ? rtTabela(r) : '<div class="vazio">Nenhuma loja com faturamento neste mês.</div>';
+}
+async function rtBaixar(){
+  const b = $('rtXls'), t = b.textContent; b.disabled = true; b.textContent = 'Gerando…';
+  try {
+    const corpo = { mes:RT.per, rateios:RT.dados.map((r,i)=>({ aba:r.aba, titulo:`Rateio ${i+1} - ${r.nome} - ${rtMesTxt(RT.per)}`, nota:`${r.nota}. Faturamento do UPDi (loja física + digital).${rtAndamento()?' MÊS EM ANDAMENTO.':''}`, linhas:r.linhas.map(x=>[x.l.rot, x.l.nome, x.emp, x.v, x.p]) })) };
+    const resp = await fetch(`${RECEPTOR}/rateio/planilha`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(corpo) });
+    if (!resp.ok) throw new Error(await resp.text());
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await resp.blob()); a.download = `rateio_${RT.per}.xls`; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
+  } catch(e) { alert(`Não consegui gerar a planilha agora. ${e.message||''}`); }
+  b.disabled = false; b.textContent = t;
+}
+function rtImprimir(){
+  const css = `@page{size:A4;margin:11mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font:11px/1.35 Inter,"Segoe UI",Arial,sans-serif;color:#151820;background:#fff}
+    section{break-after:page}section:last-child{break-after:auto}header{display:flex;align-items:center;gap:14px;border-bottom:2px solid #FF641C;padding-bottom:8px;margin-bottom:10px}
+    .logo{display:block;width:157px;height:60px;overflow:hidden;position:relative;flex:none}.logo img{position:absolute;width:162px;height:162px;left:-2px;top:-51px;max-width:none}
+    h1{font-size:17px;margin:0}p{margin:2px 0 0;color:#667085}table{width:100%;border-collapse:collapse}th,td{padding:3px 7px;border-bottom:1px solid #E4E7EC;text-align:right;white-space:nowrap}
+    .loja,.rt-emp{text-align:left}.rt-emp{white-space:normal;font-size:10px}thead th{background:#F9FAFB;color:#667085}.cod{font-weight:700;margin-right:6px}.grupo td{background:#FFF0E8;font-weight:700}.sub td{background:#FFF7F2;font-weight:700}.geral td{background:#F2F4F7;font-weight:700;border-top:2px solid #98A2B3}tr{break-inside:avoid}footer{margin-top:8px;color:#667085;font-size:10px}`;
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; f.title = 'Impressão do rateio'; document.body.appendChild(f);
+  const d = f.contentDocument; d.open();
+  d.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><base href="${document.baseURI}"><title>Rateio mensal ${RT.per}</title><style>${css}</style></head><body>${RT.dados.map((r,i)=>`<section><header><span class="logo"><img src="assets/logo-grupo-xambre.jpg" alt="Grupo Xambre"></span><div><h1>Rateio ${i+1}: ${r.nome}</h1><p>${rtMesTxt(RT.per)} · ${r.nota}${rtAndamento()?' · mês em andamento':''}</p></div></header>${rtTabela(r)}<footer>Faturamento do UPDi (loja física + digital) · impresso em ${new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · FinHub GX</footer></section>`).join('')}</body></html>`); d.close();
+  const imgs = [...d.images].map(i => i.complete ? 0 : new Promise(ok => { i.onload = i.onerror = ok; }));
+  Promise.all(imgs).then(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(()=>f.remove(), 60000); });
 }
 
 /* ---------- Detalhe da loja ---------- */
@@ -3271,7 +3377,7 @@ irInicio();
 
 // Painel FinHub da área de trabalho (servidor/painel_desktop.py): abre um módulo pelo endereço
 // (#faturamento, #f360, #automacoes, #encontro, #gnre-es, #aluguel, #gnre-diaria; #status-sefaz abre a GNRE diária) ou por aviso do painel. Só navegação.
-const PAINEL_MODULOS = { faturamento:()=>abrirFaturamento(), f360:()=>abrirConfF360(), automacoes:()=>abrirAutomacoes(),
+const PAINEL_MODULOS = { faturamento:()=>abrirFaturamento(), rateio:()=>abrirRateio(), f360:()=>abrirConfF360(), automacoes:()=>abrirAutomacoes(),
   encontro:()=>abrirEncontro(), 'gnre-es':()=>abrirGnreEs(), aluguel:()=>abrirAluguel(), 'status-sefaz':()=>abrirGnreDiaria(), 'gnre-diaria':()=>abrirGnreDiaria() };
 function abrirPeloEndereco(){ const f = PAINEL_MODULOS[location.hash.slice(1)]; const u = getUser(); if (f && OL.token && u && USERS.includes(u)) f(); }
 abrirPeloEndereco();
