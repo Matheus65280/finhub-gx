@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-22T14:27:54-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-22T14:50:16-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -400,12 +400,14 @@ dialog.cfg .dh button{color:var(--gx-muted)}
 .kpis.emps:empty{display:none}
 .rt-abas .kpi[aria-pressed="true"]{border-color:var(--gx-primary);box-shadow:inset 0 3px 0 var(--gx-primary)}
 .rt-abas .kpi .v{font-size:21px}
+.rt-abas .kpi .v small{font-size:13px;font-weight:600;color:var(--gx-muted)}
+.rt-nota{margin:0 0 12px;color:var(--gx-muted);max-width:920px}
 .rt-acoes{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-end}
 .rt-aviso{color:var(--gx-warning,#B45309);font-weight:600;margin:0 0 12px}
 .rt-aviso:empty{display:none}
 .rt-tab{max-width:920px;max-height:none}
 .tabfat .rt-emp{text-align:left;color:var(--gx-muted);white-space:normal;min-width:130px}
-@media (max-width:767px){.rt-tab th.loja,.rt-tab td.loja{min-width:0;max-width:130px;white-space:normal}.rt-tab table{width:100%}.rt-tab th,.rt-tab td{padding:8px 7px;font-size:12.5px}.rt-tab .cod{display:block}.tabfat .rt-emp{display:none}.rt-acoes{width:100%}.rt-acoes .btn{flex:1}}
+@media (max-width:767px){.rt-tab th.loja,.rt-tab td.loja{min-width:0;max-width:130px;white-space:normal}.rt-tab table{width:100%}.rt-tab th,.rt-tab td{padding:8px 7px;font-size:12.5px}.rt-tab .cod{display:block}.tabfat .rt-emp,.rt-ex .rt-fat{display:none}.rt-acoes{width:100%}.rt-acoes .btn{flex:1}}
 .kpi.emp{font:inherit;text-align:left;cursor:pointer;color:var(--gx-text);transition:border-color .2s,box-shadow .2s}
 .kpi.emp:hover{border-color:var(--gx-primary)}
 .kpi.emp:focus-visible{outline:2px solid var(--gx-primary);outline-offset:2px}
@@ -887,7 +889,7 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
   <section class="screen" id="screenRateio">
     <button class="voltar" type="button" onclick="irInicio()">‹ Voltar aos módulos</button>
     <h1>Rateio mensal</h1>
-    <p class="sub">Faturamento do mês e a porcentagem de cada loja, nos 4 rateios. Os valores são os mesmos do módulo Faturamento.</p>
+    <p class="sub">O faturamento geral do mês é sempre 100%. Em cada rateio, a porcentagem é dividida só entre as lojas que participam.</p>
     <div class="barra">
       <div><label for="rtMes">Mês</label><select id="rtMes"></select></div>
       <div class="rt-acoes"><button class="btn" type="button" id="rtXls">Baixar planilha (.xls)</button><button class="btn" type="button" id="rtPrint">Imprimir os 4</button></div>
@@ -896,6 +898,7 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
     <p class="rt-aviso" id="rtAviso" role="status"></p>
     <div class="kpis rt-abas" id="rtAbas"></div>
     <h2 class="sec" id="rtTit"></h2>
+    <p class="rt-nota" id="rtNota"></p>
     <div class="tabfat rt-tab" id="rtTabela"></div>
   </section>
 
@@ -1630,6 +1633,8 @@ function kpisHTML({titulo,total,sub,totF,totD,melhor,mes,ano,diasCom,extra=''}){
 
 /* ================= RATEIO MENSAL (22/12/2026, pedido do usuário) =================
    Faturamento do mês (física + digital) e o % de cada loja, em 4 bases. Usa os dados do módulo Faturamento.
+   Regra do usuário (22/12): o total é SEMPRE o faturamento geral = 100%. Nos rateios 2, 3 e 4 as lojas de fora contam no total,
+   mas não recebem: o % é recalculado só entre as que participam, e o "valor no rateio" distribui o total geral inteiro.
    "Xambre" = tudo que não é Macca (inclui os dias de Xambre MG). Loja sem faturamento no mês não entra. */
 const RT = { per:null, aba:0 };
 const RT_SEM = ['AFEET-49','AWALK-48'];
@@ -1640,11 +1645,12 @@ const RT_TIPOS = [
   { nome:'Só lojas Macca', aba:'4 Macca',            nota:'Apenas as lojas do CNPJ da Macca',     ok:(l,a,m) => empresaDe(l.marca, l.cod, a, m, 1)==='MACCA' },
 ];
 const rtPct = c => (c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
-/* % em centésimos, fechando exatamente 100,00%: arredonda para baixo e dá o que falta às maiores sobras. */
-function rtPercentuais(vals){
+/* Divide "total" na proporção dos valores, em inteiros, fechando exato: arredonda para baixo e dá o que falta às maiores sobras.
+   total = 10000 → % em centésimos (100,00%); total em centavos → valor no rateio. */
+function rtDividir(vals, total){
   const tot = vals.reduce((a,b)=>a+b,0); if (!tot) return vals.map(()=>0);
-  const ex = vals.map(v => v/tot*10000), p = ex.map(Math.floor);
-  const falta = 10000 - p.reduce((a,b)=>a+b,0);
+  const ex = vals.map(v => v/tot*total), p = ex.map(Math.floor);
+  const falta = total - p.reduce((a,b)=>a+b,0);
   ex.map((v,i)=>[v-p[i],i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,falta).forEach(([,i])=>p[i]++);
   return p;
 }
@@ -1653,17 +1659,22 @@ function rtCalcular(per){
   Object.keys(FAT.dados).forEach(k => { const a = FAT.dados[k][ano]; if (!a) return;
     a.lojas.forEach(l => { const v = (l.meses[mes]||[]).reduce((s,p)=>s+p[1]+p[2],0); if (v) lojas.push({ l, v, emp:empresaTxt(l, ano, mes) }); }); });
   lojas.sort((a,b)=>a.l.marca.localeCompare(b.l.marca) || a.l.cod-b.l.cod);
-  return RT_TIPOS.map(t => { const ls = lojas.filter(x=>t.ok(x.l, ano, mes)), p = rtPercentuais(ls.map(x=>x.v));
-    return { ...t, total:ls.reduce((s,x)=>s+x.v,0), linhas:ls.map((x,i)=>({ ...x, p:p[i] })) }; });
+  const total = lojas.reduce((s,x)=>s+x.v,0);
+  return RT_TIPOS.map(t => {
+    const ls = lojas.filter(x=>t.ok(x.l, ano, mes)), vs = ls.map(x=>x.v), p = rtDividir(vs, 10000), r = rtDividir(vs, total), base = vs.reduce((a,b)=>a+b,0);
+    return { ...t, total, base, fora:lojas.length-ls.length, linhas:ls.map((x,i)=>({ ...x, p:p[i], r:r[i] })) };
+  });
 }
 const rtMesTxt = per => { const [a,m] = per.split('-'); return `${MESES[+m-1]} de ${a}`; };
+const rtForaTxt = r => r.fora ? `${r.fora} loja${r.fora>1?'s':''} fora deste rateio (${brl(r.total-r.base)}): o faturamento conta no total e é dividido entre as ${r.linhas.length} que participam.` : 'Todas as lojas participam.';
 function rtTabela(r){
-  const marcas = [...new Set(r.linhas.map(x=>x.l.marca))], som = (ls,c) => ls.reduce((s,x)=>s+x[c],0);
-  return `<table><thead><tr><th class="loja">Loja</th><th>Faturamento</th><th>% do rateio</th><th class="rt-emp">Empresa</th></tr></thead><tbody>${marcas.map(k => {
+  const marcas = [...new Set(r.linhas.map(x=>x.l.marca))], som = (ls,c) => ls.reduce((s,x)=>s+x[c],0), ex = r.fora > 0;
+  const lin = (rot, v, p, rt, emp, cls='', tit='') => `<tr class="${cls}"><td class="loja" title="${tit}">${rot}</td><td class="rt-fat">${brl(v)}</td><td>${p}</td>${ex?`<td>${brl(rt)}</td>`:''}<td class="rt-emp">${emp}</td></tr>`;
+  return `<table class="${ex?'rt-ex':''}"><thead><tr><th class="loja">Loja</th><th class="rt-fat">Faturamento da loja</th><th>% do rateio</th>${ex?'<th>Valor no rateio</th>':''}<th class="rt-emp">Empresa</th></tr></thead><tbody>${marcas.map(k => {
     const ls = r.linhas.filter(x=>x.l.marca===k);
-    return `<tr class="grupo"><td class="loja">${MARCAS[k]}</td><td colspan="3"></td></tr>${ls.map(x=>`<tr><td class="loja" title="${x.l.rot} · ${esc(x.l.nome)}"><span class="cod">${x.l.rot}</span>${esc(x.l.nome)}</td><td>${brl(x.v)}</td><td><b>${rtPct(x.p)}</b></td><td class="rt-emp">${esc(x.emp)}</td></tr>`).join('')}
-    <tr class="sub"><td class="loja">Total ${MARCAS[k]} (${ls.length} lojas)</td><td>${brl(som(ls,'v'))}</td><td>${rtPct(som(ls,'p'))}</td><td class="rt-emp"></td></tr>`; }).join('')}
-    <tr class="geral"><td class="loja">TOTAL DO RATEIO (${r.linhas.length} lojas)</td><td>${brl(r.total)}</td><td>${rtPct(som(r.linhas,'p'))}</td><td class="rt-emp"></td></tr></tbody></table>`;
+    return `<tr class="grupo"><td class="loja">${MARCAS[k]}</td><td colspan="${ex?4:3}"></td></tr>${ls.map(x=>lin(`<span class="cod">${x.l.rot}</span>${esc(x.l.nome)}`, x.v, `<b>${rtPct(x.p)}</b>`, x.r, esc(x.emp), '', `${x.l.rot} · ${esc(x.l.nome)}`)).join('')}
+    ${lin(`Total ${MARCAS[k]} (${ls.length} lojas)`, som(ls,'v'), rtPct(som(ls,'p')), som(ls,'r'), '', 'sub')}`; }).join('')}
+    ${lin(`TOTAL DO RATEIO (${r.linhas.length} lojas)`, r.base, rtPct(som(r.linhas,'p')), som(r.linhas,'r'), '', 'geral')}</tbody></table>`;
 }
 const rtAndamento = () => { const h = new Date(); return RT.per === `${h.getFullYear()}-${dd(h.getMonth()+1)}`; };
 async function abrirRateio(){
@@ -1683,15 +1694,16 @@ function renderRateio(){
   const em = Object.values(FAT.dados).map(a => (a[RT.per.slice(0,4)]||{}).em).filter(Boolean).sort()[0];   // a leitura mais antiga entre as marcas, no ano escolhido
   $('rtAtual').innerHTML = em ? `Dados do UPDi coletados em<br><b>${new Date(em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</b>` : '';
   $('rtAviso').textContent = rtAndamento() ? 'Atenção: este mês ainda não fechou. Os valores e as porcentagens vão mudar até o fim do mês.' : '';
-  $('rtAbas').innerHTML = rs.map((x,i)=>`<button type="button" class="kpi emp" data-i="${i}" aria-pressed="${i===RT.aba}"><div class="l">${i+1} · ${x.nome}</div><div class="v">${brl(x.total)}</div><div class="s">${x.linhas.length} lojas · ${x.nota}</div></button>`).join('');
+  $('rtAbas').innerHTML = rs.map((x,i)=>`<button type="button" class="kpi emp" data-i="${i}" aria-pressed="${i===RT.aba}"><div class="l">${i+1} · ${x.nome}</div><div class="v">${brl(x.total)} <small>= 100%</small></div><div class="s">${x.linhas.length} lojas recebem · ${x.nota}</div></button>`).join('');
   $('rtAbas').querySelectorAll('button').forEach(b=>b.onclick=()=>{ RT.aba=+b.dataset.i; renderRateio(); $('rtAbas').querySelector('[aria-pressed="true"]').focus({preventScroll:true}); });
   $('rtTit').innerHTML = `Rateio ${RT.aba+1}: ${r.nome} <small>${rtMesTxt(RT.per)}</small>`;
+  $('rtNota').textContent = r.linhas.length ? rtForaTxt(r) : '';
   $('rtTabela').innerHTML = r.linhas.length ? rtTabela(r) : '<div class="vazio">Nenhuma loja com faturamento neste mês.</div>';
 }
 async function rtBaixar(){
   const b = $('rtXls'), t = b.textContent; b.disabled = true; b.textContent = 'Gerando…';
   try {
-    const corpo = { mes:RT.per, rateios:RT.dados.map((r,i)=>({ aba:r.aba, titulo:`Rateio ${i+1} - ${r.nome} - ${rtMesTxt(RT.per)}`, nota:`${r.nota}. Faturamento do UPDi (loja física + digital).${rtAndamento()?' MÊS EM ANDAMENTO.':''}`, linhas:r.linhas.map(x=>[x.l.rot, x.l.nome, x.emp, x.v, x.p]) })) };
+    const corpo = { mes:RT.per, rateios:RT.dados.map((r,i)=>({ aba:r.aba, titulo:`Rateio ${i+1} - ${r.nome} - ${rtMesTxt(RT.per)}`, nota:`${rtForaTxt(r)} Faturamento do UPDi (loja física + digital).${rtAndamento()?' MÊS EM ANDAMENTO.':''}`, linhas:r.linhas.map(x=>[x.l.rot, x.l.nome, x.emp, x.v, x.p, x.r]) })) };
     const resp = await fetch(`${RECEPTOR}/rateio/planilha`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(corpo) });
     if (!resp.ok) throw new Error(await resp.text());
     const a = document.createElement('a'); a.href = URL.createObjectURL(await resp.blob()); a.download = `rateio_${RT.per}.xls`; a.click();
@@ -1707,7 +1719,7 @@ function rtImprimir(){
     .loja,.rt-emp{text-align:left}.rt-emp{white-space:normal;font-size:10px}thead th{background:#F9FAFB;color:#667085}.cod{font-weight:700;margin-right:6px}.grupo td{background:#FFF0E8;font-weight:700}.sub td{background:#FFF7F2;font-weight:700}.geral td{background:#F2F4F7;font-weight:700;border-top:2px solid #98A2B3}tr{break-inside:avoid}footer{margin-top:8px;color:#667085;font-size:10px}`;
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; f.title = 'Impressão do rateio'; document.body.appendChild(f);
   const d = f.contentDocument; d.open();
-  d.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><base href="${document.baseURI}"><title>Rateio mensal ${RT.per}</title><style>${css}</style></head><body>${RT.dados.map((r,i)=>`<section><header><span class="logo"><img src="assets/logo-grupo-xambre.jpg" alt="Grupo Xambre"></span><div><h1>Rateio ${i+1}: ${r.nome}</h1><p>${rtMesTxt(RT.per)} · ${r.nota}${rtAndamento()?' · mês em andamento':''}</p></div></header>${rtTabela(r)}<footer>Faturamento do UPDi (loja física + digital) · impresso em ${new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · FinHub GX</footer></section>`).join('')}</body></html>`); d.close();
+  d.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><base href="${document.baseURI}"><title>Rateio mensal ${RT.per}</title><style>${css}</style></head><body>${RT.dados.map((r,i)=>`<section><header><span class="logo"><img src="assets/logo-grupo-xambre.jpg" alt="Grupo Xambre"></span><div><h1>Rateio ${i+1}: ${r.nome}</h1><p>${rtMesTxt(RT.per)} · ${rtForaTxt(r)}${rtAndamento()?' · mês em andamento':''}</p></div></header>${rtTabela(r)}<footer>Faturamento do UPDi (loja física + digital) · impresso em ${new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · FinHub GX</footer></section>`).join('')}</body></html>`); d.close();
   const imgs = [...d.images].map(i => i.complete ? 0 : new Promise(ok => { i.onload = i.onerror = ok; }));
   Promise.all(imgs).then(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(()=>f.remove(), 60000); });
 }
