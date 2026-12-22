@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-22T14:17:58-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-22T14:27:54-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -405,7 +405,7 @@ dialog.cfg .dh button{color:var(--gx-muted)}
 .rt-aviso:empty{display:none}
 .rt-tab{max-width:920px;max-height:none}
 .tabfat .rt-emp{text-align:left;color:var(--gx-muted);white-space:normal;min-width:130px}
-@media (max-width:767px){.rt-tab th.loja,.rt-tab td.loja{min-width:0;max-width:150px;white-space:normal}.rt-tab .cod{display:block}.tabfat .rt-emp{display:none}.rt-acoes{width:100%}.rt-acoes .btn{flex:1}}
+@media (max-width:767px){.rt-tab th.loja,.rt-tab td.loja{min-width:0;max-width:130px;white-space:normal}.rt-tab table{width:100%}.rt-tab th,.rt-tab td{padding:8px 7px;font-size:12.5px}.rt-tab .cod{display:block}.tabfat .rt-emp{display:none}.rt-acoes{width:100%}.rt-acoes .btn{flex:1}}
 .kpi.emp{font:inherit;text-align:left;cursor:pointer;color:var(--gx-text);transition:border-color .2s,box-shadow .2s}
 .kpi.emp:hover{border-color:var(--gx-primary)}
 .kpi.emp:focus-visible{outline:2px solid var(--gx-primary);outline-offset:2px}
@@ -1492,7 +1492,7 @@ async function carregarFaturamento(){
         }
         lojas.push({ id:`${it.marca}-${cod}`, marca:it.marca, cod, rot:`${it.marca} ${String(parseInt(cod,10)).padStart(2,'0')}`, nome:resto.trim(), mensal:d.monthly[i], meses });
       });
-      (out[it.marca] = out[it.marca] || {})[it.ano] = { lojas };
+      (out[it.marca] = out[it.marca] || {})[it.ano] = { lojas, em:d.collectedAt };
       if (d.collectedAt && (!FAT.coletado || d.collectedAt < FAT.coletado)) FAT.coletado = d.collectedAt;
     } catch(e) {}
   }
@@ -1676,11 +1676,12 @@ async function abrirRateio(){
   $('rtMes').innerHTML = pers.slice().reverse().map(p=>`<option value="${p}" ${p===RT.per?'selected':''}>${rtMesTxt(p).replace(' de ',' / ')}${p===cur?' (em andamento)':''}</option>`).join('');
   $('rtMes').onchange = e => { RT.per = e.target.value; renderRateio(); };
   $('rtXls').onclick = rtBaixar; $('rtPrint').onclick = rtImprimir;
-  $('rtAtual').innerHTML = FAT.coletado ? `Dados do UPDi coletados em<br><b>${new Date(FAT.coletado).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</b>` : '';
   renderRateio();
 }
 function renderRateio(){
   const rs = RT.dados = rtCalcular(RT.per), r = rs[RT.aba];
+  const em = Object.values(FAT.dados).map(a => (a[RT.per.slice(0,4)]||{}).em).filter(Boolean).sort()[0];   // a leitura mais antiga entre as marcas, no ano escolhido
+  $('rtAtual').innerHTML = em ? `Dados do UPDi coletados em<br><b>${new Date(em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</b>` : '';
   $('rtAviso').textContent = rtAndamento() ? 'Atenção: este mês ainda não fechou. Os valores e as porcentagens vão mudar até o fim do mês.' : '';
   $('rtAbas').innerHTML = rs.map((x,i)=>`<button type="button" class="kpi emp" data-i="${i}" aria-pressed="${i===RT.aba}"><div class="l">${i+1} · ${x.nome}</div><div class="v">${brl(x.total)}</div><div class="s">${x.linhas.length} lojas · ${x.nota}</div></button>`).join('');
   $('rtAbas').querySelectorAll('button').forEach(b=>b.onclick=()=>{ RT.aba=+b.dataset.i; renderRateio(); $('rtAbas').querySelector('[aria-pressed="true"]').focus({preventScroll:true}); });
