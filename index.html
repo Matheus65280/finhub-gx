@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-21T10:41:53-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-22T11:07:31-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -827,6 +827,8 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
   .portao form{padding:26px 20px 32px}
 }
 </style>
+<link rel="stylesheet" href="assets/epocas.css?v=2">
+<script src="assets/epocas.js?v=3" defer></script>
 <script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
 </head>
 <body>
@@ -852,7 +854,9 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
   <section class="screen" id="screenModules">
     <h1 id="greeting">Olá!</h1>
     <p class="sub">O que você deseja fazer hoje?</p>
+    <div id="epFaixa"></div>
     <div class="tiles" id="modules"></div>
+    <div class="ep-rodape" id="epRodape"></div>
   </section>
 
   <section class="screen" id="screenFaturamento">
@@ -1404,6 +1408,7 @@ function renderModules(){
     </button>`; }).join('');
   $('modules').querySelectorAll('.tile:not(.locked)').forEach(b=>b.onclick=()=>{ const m=MODULES.find(x=>x.id===b.dataset.id); m.abrir&&m.abrir(); });
   auBadge();
+  if (window.FESTAS) FESTAS.faixa();
   if (typeof nsMarcarCard === 'function') nsMarcarCard();
 }
 
@@ -2884,19 +2889,37 @@ function auSair(){ clearInterval(AU.timer); irInicio(); }
 async function auAtualizar(){
   try { AU.dados = await auBuscar(); renderAutomacoes(); }
   catch(e) {
-    $('auResumo').innerHTML = '';
+    auBoneco(null);
     $('auLista').innerHTML = `<div class="vazio">${ONLINE ? 'Situação das automações indisponível no momento.' : 'Não consegui falar com o receptor local (porta 8766). Abra o portal pelo <b>abrir-finhub.bat</b> e tente de novo.'}</div>`;
   }
 }
-function renderAutomacoes(){
-  const d = AU.dados, at = d.itens.filter(i => auAtencao(i.situacao));
-  $('auResumo').innerHTML = `<div class="au-resumo ${d.ok?'ok':'mal'}" role="status">
-      <span class="ico" aria-hidden="true">${d.ok?'✓':'!'}</span>
-      <div><b>${d.ok ? 'Tudo certo' : `${at.length} automaç${at.length>1?'ões precisam':'ão precisa'} de atenção`}</b>
-      <span>${d.total} automações acompanhadas · verificado em ${new Date(d.geradoEm || window.FINHUB_PUBLICADO || Date.now()).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span></div>
-      <button class="btn" type="button" id="auRef">Atualizar agora</button>
-    </div>`;
+/* Boneco (assets/epocas.js): diz se está tudo certo, o que está rodando ou o que tem problema. d = null: sem resposta do receptor. */
+function auBoneco(d){
+  const fig = e => window.FESTAS ? FESTAS.boneco(e, FESTAS.acessorio()) : '';
+  const btn = '<button class="btn" type="button" id="auRef">Atualizar agora</button>';
+  const monta = (cls, est, tit, corpo, rod) => `<div class="bn-painel ${cls}">${fig(est)}<div class="bn-balao"><div class="bn-fala" role="status"><b>${tit}</b>${corpo}${rod ? `<small>${rod}</small>` : ''}</div>${btn}</div></div>`;
+  let h;
+  if (!d) h = monta('off', 'off', 'Não consigo ver as automações agora', '<p>Sem resposta do computador do escritório. Não sei dizer se está tudo certo.</p>', '');
+  else {
+    const at = d.itens.filter(i => auAtencao(i.situacao)), liga = d.itens.filter(i => i.situacao !== 'desativada').length;
+    const rod = d.itens.filter(i => i.situacao === 'rodando' || i.titulo === 'Rodando');
+    const nota = `${liga} automações ligadas · ${d.itens.length - liga} desativadas · verificado em ${new Date(d.geradoEm || Date.now()).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}`;
+    const agora = rod.length ? `<p>Rodando agora: ${rod.map(i => esc(i.nome)).join(', ')}.</p>` : '';
+    h = at.length
+      ? monta('mal', 'mal', at.length > 1 ? `Achei ${at.length} problemas` : 'Achei 1 problema', `<ul class="bn-prob">${at.map(i => `<li><button type="button" data-ir="${esc(i.id)}"><b>${esc(i.nome)}:</b> ${esc(i.titulo)} ›</button></li>`).join('')}</ul>${agora}`, nota)
+      : monta('ok', rod.length ? 'rodando' : 'ok', 'Tudo certo por aqui!', agora || '<p>Nenhuma automação com problema.</p>', nota);
+  }
+  $('auResumo').innerHTML = h;
   $('auRef').onclick = () => { $('auRef').disabled = true; auAtualizar(); };
+  $('auResumo').querySelectorAll('[data-ir]').forEach(b => b.onclick = () => {
+    const c = document.getElementById('au-' + b.dataset.ir); if (!c) return;
+    c.scrollIntoView({ block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    c.classList.add('achado'); c.tabIndex = -1; c.focus({ preventScroll:true }); setTimeout(() => c.classList.remove('achado'), 2500);
+  });
+}
+function renderAutomacoes(){
+  const d = AU.dados;
+  auBoneco(d);
   const card = i => {
     const cls = auAtencao(i.situacao) ? (['travou','erro'].includes(i.situacao) ? 'atencao' : 'aviso') : (i.situacao==='ok' ? 'bom' : '');
     const quando = [i.freq && i.freq!=='desconhecida' && i.tipo!=='windows' ? auFreq(i) : '', i.inicio ? `última: ${auQuando(i.inicio)}` : '', i.proxima ? `próxima: ${auQuando(i.proxima)}` : ''].filter(Boolean).join(' · ');
@@ -2906,7 +2929,7 @@ function renderAutomacoes(){
     const acoes = [];
     if (i.link) acoes.push(`<a class="btn${auAtencao(i.situacao)?' pri2':''}" href="${esc(i.link)}" title="Abre a execução no app do Claude">Abrir no Claude ›</a>`);
     if (i.travadasSeguidas > 1) acoes.push(`<span class="au-quando">Travou ${i.travadasSeguidas} vezes seguidas: confira se a tarefa está no modo de permissão Auto.</span>`);
-    return `<article class="au-card ${cls}">
+    return `<article class="au-card ${cls}" id="au-${esc(i.id)}">
       <div class="au-topo"><h3>${esc(i.nome)}</h3>${auChip(i.situacao)}</div>
       <div class="au-quando">${esc(i.origem||'')}${quando ? ` · ${esc(quando)}` : ''}${i.modulo ? ` · módulo ${esc(i.modulo)}` : ''}</div>
       <div class="au-det"><b>${esc(i.titulo)}.</b> ${esc(i.detalhe||'')}</div>
@@ -3227,6 +3250,7 @@ const PAINEL_MODULOS = { faturamento:()=>abrirFaturamento(), f360:()=>abrirConfF
   encontro:()=>abrirEncontro(), 'gnre-es':()=>abrirGnreEs(), aluguel:()=>abrirAluguel(), 'status-sefaz':()=>abrirGnreDiaria(), 'gnre-diaria':()=>abrirGnreDiaria() };
 function abrirPeloEndereco(){ const f = PAINEL_MODULOS[location.hash.slice(1)]; const u = getUser(); if (f && u && USERS.includes(u)) f(); }
 abrirPeloEndereco();
+addEventListener('DOMContentLoaded', () => { if (window.FESTAS) FESTAS.aplicar(); if (AU.dados && $('screenAutom').classList.contains('active')) renderAutomacoes(); });
 window.addEventListener('hashchange', abrirPeloEndereco);
 try { new BroadcastChannel('finhub-painel').onmessage = e => { const m = e.data && e.data.abrir;
   if (m && PAINEL_MODULOS[m]) { if (location.hash === '#' + m) abrirPeloEndereco(); else location.hash = m; } }; } catch(e) {}
