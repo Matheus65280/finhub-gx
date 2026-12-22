@@ -37,13 +37,14 @@
 .bo-sec li p{margin:0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 .bo-sec li div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:3px}
 .bo-sec small{font-size:12.5px;color:var(--gx-muted)}
-.bo-sec li .lnk{margin-left:auto;min-height:28px}
+.bo-ir{margin-left:auto;min-height:32px;padding:4px 0 4px 10px;border:0;background:none;color:var(--gx-primary-text);font:600 13.5px var(--gx-font);cursor:pointer}.bo-ir:hover{text-decoration:underline}
 .bo-sec li.erro b{color:var(--gx-danger)}
 :root[data-theme="dark"] .bo-sec li.erro b{color:#FF8A8A}
 .bo-novo{font-size:12px;font-weight:600;color:var(--gx-primary-text)}
 .bo-vazio{margin:0;font-size:14px;color:var(--gx-muted)}
 .bo-pe{padding:14px 26px 18px;border-top:1px solid var(--gx-border);display:flex;justify-content:flex-end}
 .bo-botao{position:fixed;left:16px;bottom:16px;z-index:890;display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 14px 4px 10px;border:1px solid var(--gx-border);border-radius:999px;background:var(--gx-surface);color:var(--gx-text);box-shadow:var(--gx-shadow);font:600 13.5px var(--gx-font);cursor:pointer}
+#screenModules:has(.bo-botao){padding-bottom:76px}
 .bo-botao .rb{width:32px}.bo-botao:hover{border-color:var(--gx-primary)}
 .bo-botao:focus-visible,#boDlg button:focus-visible{outline:3px solid var(--gx-primary);outline-offset:2px}
 @media (max-width:720px){

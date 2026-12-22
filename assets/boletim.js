@@ -61,7 +61,7 @@
   function item(i, visto){
     const novo = visto && i.em > visto ? '<span class="bo-novo">Novo</span>' : '';
     const cab = `<small>${i.modulo ? `${esc(i.modulo)} · ` : ''}${quando(i.em)}</small>${novo}`;
-    const irPara = i.ir && window.PAINEL_TEM && PAINEL_TEM(i.ir) ? `<button type="button" class="lnk" data-ir="${esc(i.ir)}" aria-label="Abrir ${esc(i.modulo)}">Abrir ›</button>` : '';
+    const irPara = i.ir && window.PAINEL_TEM && PAINEL_TEM(i.ir) ? `<button type="button" class="bo-ir" data-ir="${esc(i.ir)}" aria-label="Abrir ${esc(i.modulo)}">Abrir ›</button>` : '';
     return `<li class="${i.tipo === 'erro' ? 'erro' : ''}"><p>${i.tipo === 'erro' ? '<b>Erro:</b> ' : ''}${esc(i.texto)}</p><div>${cab}${irPara}</div></li>`;
   }
 
@@ -92,11 +92,11 @@
     const h = agora.getHours(), ola = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
     const erros = d.problemas.filter(i => i.tipo === 'erro').length, avisos = d.problemas.length - erros;
     const partes = [d.aconteceu.length ? pl(d.aconteceu.length, 'atualização deu certo', 'atualizações deram certo') : '', d.correcoes.length ? `corrigi ${pl(d.correcoes.length, 'erro', 'erros')}` : '',
-      avisos ? pl(avisos, 'aviso', 'avisos') : '', d.pendencias.length ? `${pl(d.pendencias.length, 'item espera', 'itens esperam')} você` : ''].filter(Boolean);
+      avisos ? `tenho ${pl(avisos, 'aviso', 'avisos')}` : '', d.pendencias.length ? `${pl(d.pendencias.length, 'item espera', 'itens esperam')} você` : ''].filter(Boolean);
     const lista = partes.length > 1 ? `${partes.slice(0, -1).join(', ')} e ${partes[partes.length - 1]}` : partes[0] || 'nada de novo';
     const email = d.aconteceu.find(i => /^E-mail da GNRE de hoje/.test(i.texto));
     tela(erros ? 'mal' : 'ok', [`${ola}, Matheus! ${erros ? `Achei ${pl(erros, 'problema', 'problemas')}.` : 'Nenhum erro em aberto.'}`,
-      `Desde ${quando(d.desde)}: ${lista}.${email ? ' O e-mail da GNRE de hoje já foi enviado.' : ''}`],
+      `${/T00:00/.test(d.desde) && d.desde.slice(0, 10) === hoje ? 'Hoje' : `Desde ${quando(d.desde)}`}: ${lista}.${email ? ' O e-mail da GNRE de hoje já foi enviado.' : ''}`],
       SECOES.map(([k, tit, cls, vazio]) => d[k].length || vazio ? `<section class="bo-sec ${cls}"><h3>${tit}${d[k].length ? ` <span>${d[k].length}</span>` : ''}</h3>${d[k].length ? `<ul>${d[k].map(i => item(i, antes.visto)).join('')}</ul>` : `<p class="bo-vazio">${vazio}</p>`}</section>` : '').join(''));
     dlg.querySelector('#boFala').focus({ preventScroll:true });
     gravar({ dia:hoje, desde, visto:iso(agora) });
