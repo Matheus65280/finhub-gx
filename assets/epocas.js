@@ -112,24 +112,34 @@
   const ativo = () => previa || ligado() ? tema() : null;
 
   function aplicar(){
-    document.querySelectorAll('.ep-varal,.ep-fundo').forEach(e => e.remove());
+    document.querySelectorAll('.ep-varal,.ep-fundo,.ep-login,.ep-saud').forEach(e => e.remove());
     const t = ativo(), raiz = document.documentElement;
     if (t) { raiz.setAttribute('data-epoca', t.id); raiz.style.setProperty('--ep-cor', t.cor); } else { raiz.removeAttribute('data-epoca'); }
     if (t) {
-      const varal = document.createElement('div'); varal.className = 'ep-varal'; varal.setAttribute('aria-hidden', 'true');
-      varal.innerHTML = [...Array(Math.min(60, Math.ceil(Math.max(screen.width, innerWidth) / 48)))].map((_, i) => `<i class="${t.forma} ${'abc'[i%3]}" style="--c:${t.luz[i % t.luz.length]}"></i>`).join('');
-      document.querySelector('header.top').appendChild(varal);
-      const fundo = document.createElement('div'); fundo.className = 'ep-fundo' + (t.sobe ? ' sobe' : ''); fundo.setAttribute('aria-hidden', 'true');
+      const varal = n => { const v = document.createElement('div'); v.className = 'ep-varal'; v.setAttribute('aria-hidden', 'true');
+        v.innerHTML = [...Array(n)].map((_, i) => `<i class="${t.forma} ${'abc'[i%3]}" style="--c:${t.luz[i % t.luz.length]}"></i>`).join(''); return v; };
       // poucas peças e só transform: este computador tem pouca memória e processador fraco
-      fundo.innerHTML = [...Array(18)].map((_, i) => { const d = 14 + (i * 5) % 11; return `<i style="left:${(i * 37 + 4) % 98}%;width:${12 + (i * 5) % 12}px;animation-duration:${d}s;animation-delay:-${(i * 3.700) % d}s">${P[t.cai](t.cores[i % t.cores.length])}</i>`; }).join('');
-      document.body.appendChild(fundo);
+      const fundo = (n, cores) => { const f = document.createElement('div'); f.className = 'ep-fundo' + (t.sobe ? ' sobe' : ''); f.setAttribute('aria-hidden', 'true');
+        f.innerHTML = [...Array(n)].map((_, i) => { const d = 14 + (i * 5) % 11; return `<i style="left:${(i * 37 + 4) % 98}%;width:${12 + (i * 5) % 12}px;animation-duration:${d}s;animation-delay:-${(i * 3.7) % d}s">${P[t.cai](cores[i % cores.length])}</i>`; }).join(''); return f; };
+      const n = Math.min(60, Math.ceil(Math.max(screen.width, innerWidth) / 48));
+      document.querySelector('header.top').appendChild(varal(n));
+      document.body.appendChild(fundo(18, t.cores));
+      // tela de entrada da versão online: tudo dentro do painel grafite (o formulário fica limpo)
+      const pn = document.querySelector('.ol-marca');
+      if (pn) {
+        pn.append(varal(Math.ceil(n * .6)), fundo(14, t.cai === 'neve' ? ['#FFFFFF', '#DCE6F2'] : t.cores));
+        pn.insertAdjacentHTML('beforeend', `<div class="ep-login">${boneco('ok', t.ac)}<div class="ep-cena">${t.cena}</div></div>`);
+        pn.querySelector('.ol-frase').insertAdjacentHTML('beforeend', `<p class="ep-saud"><b>${t.titulo}</b> ${frase(t)}</p>`);
+      }
     }
     faixa();
   }
+  const frase = t => previa ? periodo(t) : t.frase(hoje0());
   function faixa(){
-    const cx = document.getElementById('epFaixa'), rod = document.getElementById('epRodape'); if (!cx) return;
+    const rod = document.getElementById('epRodape'); if (!rod) return;
     const t = ativo(), eu = typeof getUser === 'function' ? getUser() : '';
-    cx.innerHTML = t ? `<div class="ep-faixa">${boneco('ok', t.ac)}<div class="ep-txt"><b>${t.titulo}</b><span>${previa ? periodo(t) : t.frase(hoje0())}</span></div><div class="ep-cena">${t.cena}</div></div>` : '';
+    // só ao fundo, no espaço vazio ao lado do título (não empurra os módulos)
+    document.querySelectorAll('.ep-topo').forEach(e => e.innerHTML = t ? `<span><b>${t.titulo}</b>${frase(t)}</span>${boneco('ok', t.ac)}<div class="ep-cena">${t.cena}</div>` : '');
     const nomes = TEMAS.filter(x => !x.oculto);
     rod.innerHTML = (tema() ? `<button class="btn" type="button" id="epLiga">${ligado() ? 'Desligar enfeites' : 'Ligar enfeites da época'}</button>` : '')
       + (eu === 'MATHEUS' ? `<label for="epVer">Ver outro tema</label><select id="epVer"><option value="">Automático, pela data</option>${nomes.map(x => `<option value="${x.id}" ${previa === x.id ? 'selected' : ''}>${x.nome}</option>`).join('')}</select>` : '');
