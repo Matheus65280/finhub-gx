@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-22T17:23:14-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-23T11:56:56-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1429,7 +1429,19 @@ function getUser(){ try{ return localStorage.getItem("finhub-usuario"); }catch(e
 function setUser(u){ try{ u ? localStorage.setItem("finhub-usuario",u) : localStorage.removeItem("finhub-usuario"); }catch(e){} }
 
 /* Telas */
-function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); }
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); navAnotar(id); }
+/* Botão "voltar" do navegador (23/12/2026, pedido do usuário): cada tela vira um passo do histórico, pelo endereço (#modulo). */
+const NAV_TELAS = { screenModules:()=>'', screenFaturamento:()=>'faturamento', screenRateio:()=>'rateio', screenLoja:()=>'loja-'+encodeURIComponent(FAT.loja),
+  screenProrrog:()=>'prorrogacao', screenAluguel:()=>'aluguel', screenAluguelLoja:()=>'aluguel-loja-'+encodeURIComponent(AL.loja), screenGnreEs:()=>'gnre-es',
+  screenDareSp:()=>'dare-sp', screenNotasSp:()=>'notas-sp', screenEncontro:()=>'encontro', screenAutom:()=>'automacoes', screenGnre:()=>'gnre-diaria', screenConfF360:()=>'f360' };
+let navPronto = false;   // só depois de abrir o endereço inicial
+function navUrl(h){ return location.pathname + location.search + (h ? '#' + h : ''); }
+function navAnotar(id){
+  if (!navPronto || !NAV_TELAS[id]) return;
+  const h = NAV_TELAS[id](), atual = location.hash.slice(1);
+  if (h === atual || (h === 'gnre-diaria' && atual === 'status-sefaz')) return;
+  history.pushState({nav:1}, '', navUrl(h));
+}
 
 function renderModules(){
   $('modules').innerHTML = MODULES.filter(m => !m.soMatheus || getUser() === 'MATHEUS').map(m=>{ const loc = m.locked || (ONLINE && m.soLocal && !olTudo()); return `
@@ -3394,11 +3406,31 @@ irInicio();
 // Painel FinHub da área de trabalho (servidor/painel_desktop.py): abre um módulo pelo endereço
 // (#faturamento, #f360, #automacoes, #encontro, #gnre-es, #aluguel, #gnre-diaria; #status-sefaz abre a GNRE diária) ou por aviso do painel. Só navegação.
 const PAINEL_MODULOS = { faturamento:()=>abrirFaturamento(), rateio:()=>abrirRateio(), f360:()=>abrirConfF360(), automacoes:()=>abrirAutomacoes(),
-  encontro:()=>abrirEncontro(), 'gnre-es':()=>abrirGnreEs(), aluguel:()=>abrirAluguel(), 'status-sefaz':()=>abrirGnreDiaria(), 'gnre-diaria':()=>abrirGnreDiaria() };
-function abrirPeloEndereco(){ const f = PAINEL_MODULOS[location.hash.slice(1)]; const u = getUser(); if (f && OL.token && u && USERS.includes(u)) f(); }
-abrirPeloEndereco();
+  encontro:()=>abrirEncontro(), 'gnre-es':()=>abrirGnreEs(), aluguel:()=>abrirAluguel(), 'status-sefaz':()=>abrirGnreDiaria(), 'gnre-diaria':()=>abrirGnreDiaria(),
+  prorrogacao:()=>abrirProrrogacao(), 'dare-sp':()=>abrirDareSp(), 'notas-sp':()=>abrirNotasForaSp() };
+function abrirPeloEndereco(){
+  const u = getUser(); if (!(OL.token && u && USERS.includes(u))) return;
+  const h = location.hash.slice(1), f = PAINEL_MODULOS[h], lj = h.match(/^(aluguel-)?loja-(.+)$/);
+  if (f) return f();
+  if (lj) {   // tela de uma loja: sem os dados carregados (página recarregada), abre a lista
+    const id = decodeURIComponent(lj[2]), al = !!lj[1], ok = al ? !!AL.cfg : !!FAT.dados;
+    if (ok) return al ? abrirAluguelLoja(id) : abrirLoja(id);
+    history.replaceState({nav:1}, '', navUrl(al ? 'aluguel' : 'faturamento'));
+    return al ? abrirAluguel() : abrirFaturamento();
+  }
+  if (!h) irInicio();
+}
+function navVoltou(){   // voltar/avançar do navegador, painel ou boletim
+  clearInterval(AU.timer); clearInterval(SZ.timer); clearInterval(SZ.relogio);
+  document.querySelectorAll('dialog[open]').forEach(d => { if (d.id !== 'olDlg') d.close(); });
+  abrirPeloEndereco();
+}
+{ const h0 = location.hash.slice(1);   // aberto direto num módulo: deixa o início atrás dele, para o voltar não sair do FinHub
+  if (h0 && !(history.state && history.state.nav)) { history.replaceState({nav:1}, '', navUrl('')); history.pushState({nav:1}, '', navUrl(h0)); }
+  navPronto = true; }
+if (location.hash) abrirPeloEndereco();
 addEventListener('DOMContentLoaded', () => { if (window.FESTAS) FESTAS.aplicar(); if (AU.dados && $('screenAutom').classList.contains('active')) renderAutomacoes(); });
-window.addEventListener('hashchange', abrirPeloEndereco);
+window.addEventListener('hashchange', navVoltou);
 window.PAINEL_TEM = m => !!PAINEL_MODULOS[m];   // usados pelo boletim (assets/boletim.js)
 window.PAINEL_IR = m => { if (location.hash === '#' + m) abrirPeloEndereco(); else location.hash = m; };
 try { new BroadcastChannel('finhub-painel').onmessage = e => { const m = e.data && e.data.abrir;
