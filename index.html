@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-28T09:16:39-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-28T10:09:29-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2399,7 +2399,7 @@ async function szAtualizar(){
   try {
     const r = await fetch(`${RECEPTOR}/sefaz/status?_=${Date.now()}`, { cache:'no-store' });
     if (!r.ok) throw new Error(await r.text() || `erro ${r.status}`);
-    SZ.dados = await r.json(); szRender();
+    SZ.dados = await r.json(); gdSemAcre(SZ.dados.conferencia); szRender();
   } catch(e) {
     $('szResumo').innerHTML = `<div class="au-resumo mal" role="status"><span class="ico" aria-hidden="true">!</span><div><b>Sem contato com o receptor</b><span>Não consegui falar com o receptor local (porta 8766). Abra o portal pelo abrir-finhub.bat; a rotina "Manter no ar" religa em até 5 min.</span></div></div>`;
     if (!SZ.dados) $('szGrade').innerHTML = '';
@@ -2504,6 +2504,20 @@ function gdAcompanhar(){
 }
 const GD_ARQ = { 'AFEET XAMBRE':{txt:'AF09.TXT', emp:'Xambre', m:'AF'}, 'AWALK XAMBRE':{txt:'AW09.TXT', emp:'Xambre', m:'AW'},
                  'AFEET MACCA':{txt:'AFMACCA.TXT', emp:'Macca', m:'AF'}, 'AWALK MACCA':{txt:'AWMACCA.TXT', emp:'Macca', m:'AW'} };
+// Acre (28/12/2026, pedido do usuário): a guia é emitida, impressa e paga à parte; fica fora do arquivo CNAB e de todas as somas por arquivo.
+function gdSemAcre(c){
+  if (!c || !c.arquivos || c.acre) return;
+  c.acre = (c.itens||[]).filter(i => i.uf === 'AC');
+  c.acre.forEach(i => {
+    const [m, n] = i.loja.split(' '), marca = m === 'AFEET' ? 'AFEET' : 'AWALK';
+    const a = c.arquivos.find(x => x.nome === `${marca} ${(EMP_MACCA[marca]||[]).includes(+n) ? 'MACCA' : 'XAMBRE'}`);
+    if (!a) return;
+    const k = i.situacao === 'gerada' ? 'prontas' : 'faltam', tira = v => Math.round((v - i.valor) * 100) / 100;
+    a.qtd--; a[k+'Qtd']--; a.total = tira(a.total); a[k+'Valor'] = tira(a[k+'Valor']);
+  });
+}
+const gdAcreNota = c => (c.acre||[]).length ? `<p class="gd-sit"><b>Acre, pagar à parte</b> (fora do arquivo e das somas): ${c.acre.map(i =>
+  `${esc(i.loja)} NF ${i.nf}, ${gdBRL(i.valor)} (${i.situacao === 'gerada' ? 'gerada: imprimir' : 'ainda não gerada'})`).join(' · ')}</p>` : '';
 const GD_ORDEM = ['AFEET XAMBRE','AWALK XAMBRE','AFEET MACCA','AWALK MACCA'];
 function abrirGnreDiaria(){ $('gdArquivos').innerHTML = '<div class="vazio">Carregando as guias do dia…</div>'; $('gdEmail').innerHTML = ''; return abrirSefaz(); }
 const gdBRL = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -2549,6 +2563,7 @@ function gdDesenhar(){
       <button class="btn pri2" type="button" id="gdGerarBtn" ${rodando ? 'disabled' : ''}>${rodando ? 'Gerando no UPDi…' : 'Gerar guias disponíveis'}</button></div>
     ${gdSituacao}
     ${gdMadrugada()}
+    ${gdAcreNota(c)}
     <div class="gd-arqs">${lista.map(a => `<div class="gd-arq">
       <div class="gd-arq-cab"><span class="gd-txt">${a.txt}</span><span class="gd-emp">${a.emp} · ${a.m==='AF'?'Authentic Feet':'Artwalk'}</span></div>
       <b class="gd-vl">${gdBRL(a.vlArq)}</b>
