@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-29T13:53:11-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-29T14:05:51-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -424,6 +424,9 @@ dialog.cfg .dh button{color:var(--gx-muted)}
 .bd-t .loja{min-width:110px!important}
 .bd-dia .r{align-items:center}.bd-dia .r .st,.bd-t .st{margin:0;max-width:none}
 .bd-lista{max-width:1080px;max-height:none}
+#bdKpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1023px){#bdKpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:479px){#bdKpis .kpi{padding:12px}#bdKpis .kpi .v{font-size:16px}}
 @media (max-width:767px){.bd-dia .r{margin-left:0;width:100%}.bd-t thead{display:none}.bd-t,.bd-t tbody,.bd-t tr,.bd-t td{display:block;width:100%!important;min-width:0!important;max-width:none!important}.bd-t{min-width:0!important}
   .bd-t tr{padding:10px 14px;border-bottom:1px solid var(--gx-border)}.bd-t td,.bd-t td.loja{border:0;padding:2px 0;white-space:normal;text-align:left!important;position:static}.bd-t td[data-l]::before{content:attr(data-l) ": ";color:var(--gx-muted)}.bd-t .num{text-align:left!important;font-weight:700}.bd-t td:empty{display:none}}
 .tabfat .rt-emp{text-align:left;color:var(--gx-muted);white-space:normal;min-width:130px}
@@ -927,7 +930,7 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
   <section class="screen" id="screenBoletos">
     <button class="voltar" type="button" onclick="irInicio()">‹ Voltar aos módulos</button>
     <h1>Boletos de depósito</h1>
-    <p class="sub">Abre o valor único que o banco credita ("Boleto recebido") em boletos por loja e mostra se cada um já foi lançado no F360. Só consulta: nada é emitido nem lançado por aqui.</p>
+    <p class="sub">Abre o valor único que o banco credita ("Boleto recebido") em boletos por loja e mostra se cada um já foi lançado e conciliado no F360. Só consulta: nada é emitido, lançado nem conciliado por aqui.</p>
     <div class="barra">
       <div><label for="bdMes">Mês do crédito</label><select id="bdMes"></select></div>
       <div><label id="bdContaL">Conta</label><div class="seg" id="bdConta" role="group" aria-labelledby="bdContaL"></div></div>
@@ -1784,6 +1787,8 @@ const BD_ST = { ok:['Lançado','emitida'], nao:['Não lançado','erro'], conf:['
 const bdData = s => s ? `${s.slice(8,10)}/${s.slice(5,7)}` : '';
 const bdHora = s => s ? new Date(s).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : '–';
 const bdSelo = k => `<span class="st ${BD_ST[k][1]}">${BD_ST[k][0]}</span>`;
+/* Conciliação no F360: do boleto (transferência da loja conciliada com o extrato) e do crédito inteiro do banco */
+const bdConc = i => i.conc ? '<span class="st emitida">Conciliado</span>' : '<span class="st erro">Não conciliado</span>';
 const bdNome = c => ((BD.d.contas||{})[c]||{}).nome || c;
 const bdSoma = l => l.reduce((s,x)=>s+x.valor,0);
 /* Situação de cada boleto na tela: lançado, não lançado ou conferir, sempre com o motivo escrito */
@@ -1796,9 +1801,11 @@ function bdSit(i){
   if (i.st === 'ok') m.push(l.length>1 || i.junto>1 ? `${l.length} lançamento${l.length>1?'s':''} somando ${brl(tot)}${i.junto>1?`, para ${i.junto} boletos da loja`:''}.` : `Lançado em ${bdData(l[0].data)} (caixa de ${bdData(l[0].dataCaixa)}).`);
   if (i.estimado) { if (k === 'ok') k = 'conf'; m.push(i.estimado === 'pedido' ? 'Boleto não encontrado no e-mail: loja deduzida pelo pedido dela.' : 'Boleto não encontrado no e-mail: loja deduzida pelo lançamento no F360.'); }
   else if (!i.certo) { if (k === 'ok') k = 'conf'; m.push('Mais de uma combinação de boletos dá este total: confirme com o comprovante da loja.'); }
+  if (!i.conc && l.length) m.push(l.some(x=>x.conc) ? 'Só parte dos lançamentos está conciliada no F360.' : 'O lançamento existe, mas ainda não foi conciliado no F360.');
   if (i.comp) m.push(`Comprovante no e-mail em ${bdData(i.comp)}.`);
   return { k, m:m.join(' ') };
 }
+const bdNoFiltro = (i,k) => k==='todos' || (k==='csim' ? i.conc : k==='cnao' ? !i.conc : i.s.k===k);
 async function bdLer(){
   const r = await fetch(`dados/boletos/situacao.json?_=${Date.now()}`, {cache:'no-store'}); if (!r.ok) throw new Error('sem dados');
   BD.d = await r.json(); BD.d.dias.forEach(d => d.itens.forEach(i => i.s = bdSit(i)));
@@ -1831,22 +1838,23 @@ function renderBoletos(){
   $('bdConta').innerHTML = [['T','Todas'],...Object.keys(D.contas).map(c=>[c,D.contas[c].nome])].map(([c,n])=>`<button type="button" data-c="${c}" aria-pressed="${BD.conta===c}">${n}</button>`).join('');
   $('bdConta').querySelectorAll('button').forEach(b=>b.onclick=()=>{ BD.conta=b.dataset.c; renderBoletos(); $('bdConta').querySelector('[aria-pressed="true"]').focus({preventScroll:true}); });
   const ate = Object.values(D.extratoAte||{}).sort()[0];
-  $('bdAtual').innerHTML = `Extrato no F360 até <b>${bdData(ate)}</b><br>E-mails lidos em <b>${bdHora(D.emailsEm)}</b><br>Lançamentos lidos em <b>${bdHora(D.transfEm)}</b>`;
+  $('bdAtual').innerHTML = `Extrato no F360 até <b>${bdData(ate)}</b><br>E-mails lidos em <b>${bdHora(D.emailsEm)}</b><br>Lançamentos e conciliação lidos em <b>${bdHora(D.transfEm)}</b>`;
   $('bdAviso').textContent = (D.avisos||[]).join(' ');
   const naConta = x => BD.conta==='T' || x.conta===BD.conta, naLoja = x => !BD.loja || x.loja===BD.loja;
-  const dias = D.dias.filter(d=>naConta(d) && d.data.startsWith(BD.mes)), its = dias.flatMap(d=>d.itens), por = k => its.filter(i=>i.s.k===k);
+  const dias = D.dias.filter(d=>naConta(d) && d.data.startsWith(BD.mes)), its = dias.flatMap(d=>d.itens), por = k => its.filter(i=>bdNoFiltro(i,k)), semLanc = its.filter(i=>!i.conc && !(i.lanc||[]).length).length;
   const ab = D.abertos.filter(naConta), pd = D.pedidos.filter(naConta), semLoja = dias.filter(d=>!d.fecha);
-  const cartoes = [['todos','Creditado no mês',bdSoma(dias),`${dias.length} créditos · ${its.length} boletos`],['nao','Pago e não lançado',bdSoma(por('nao')),`${por('nao').length} boletos para lançar no F360`],
-    ['conf','Conferir',bdSoma(por('conf'))+bdSoma(semLoja),`${por('conf').length} boletos${semLoja.length?` e ${semLoja.length} crédito${semLoja.length>1?'s':''} sem identificar`:''}`],['ok','Lançado',bdSoma(por('ok')),`${por('ok').length} boletos certos`],
+  const cartoes = [['todos','Creditado no mês',bdSoma(dias),`${dias.length} créditos · ${its.length} boletos`],['csim','Conciliado',bdSoma(por('csim')),`${por('csim').length} boletos conciliados no F360`],['cnao','Não conciliado',bdSoma(por('cnao')),`${por('cnao').length} boletos · ${semLanc} sem lançamento`],
+    ['nao','Pago e não lançado',bdSoma(por('nao')),`${por('nao').length} boletos para lançar no F360`],
+    ['conf','Conferir',bdSoma(por('conf'))+bdSoma(semLoja),`${por('conf').length} boletos${semLoja.length?` e ${semLoja.length} crédito${semLoja.length>1?'s':''} sem identificar`:''}`],['ok','Lançado',bdSoma(por('ok')),`${por('ok').length} boletos lançados certo`],
     ['aberto','Boletos em aberto',bdSoma(ab),`${ab.length} enviados e ainda não creditados`],['pedido','Pedidos sem boleto',bdSoma(pd.map(p=>({valor:p.total}))),`${pd.length} loja${pd.length===1?'':'s'} esperando`]];
-  $('bdKpis').innerHTML = cartoes.map(([k,l,v,s])=>`<button type="button" class="kpi emp" data-k="${k}" aria-pressed="${BD.ver===k}"><div class="l">${l}</div><div class="v ${k==='nao'&&v?'down':''}">${brl(v)}</div><div class="s">${s}</div></button>`).join('');
+  $('bdKpis').innerHTML = cartoes.map(([k,l,v,s])=>`<button type="button" class="kpi emp" data-k="${k}" aria-pressed="${BD.ver===k}"><div class="l">${l}</div><div class="v ${['nao','cnao'].includes(k)&&v?'down':k==='csim'?'up':''}">${brl(v)}</div><div class="s">${s}</div></button>`).join('');
   $('bdKpis').querySelectorAll('button').forEach(b=>b.onclick=()=>{ BD.ver=b.dataset.k; renderBoletos(); $('bdKpis').querySelector('[aria-pressed="true"]').focus({preventScroll:true}); });
   const fonte = BD.ver==='aberto' ? ab : BD.ver==='pedido' ? pd : its, lojas = [...new Set(fonte.map(x=>x.loja))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
   if (!lojas.includes(BD.loja)) BD.loja = '';
   $('bdLoja').innerHTML = `<option value="">Todas as lojas</option>${lojas.map(l=>`<option ${l===BD.loja?'selected':''}>${esc(l)}</option>`).join('')}`;
   $('bdLoja').onchange = e => { BD.loja = e.target.value; renderBoletos(); };
   $('bdTit').innerHTML = `${cartoes.find(c=>c[0]===BD.ver)[1]} <small>${['aberto','pedido'].includes(BD.ver)?'todos os meses':rtMesTxt(BD.mes)}</small>`;
-  $('bdNota').textContent = { todos:'Cada crédito do banco aberto por loja. Clique no dia para ver os boletos.', nao:'O dinheiro entrou no banco, mas não achei a transferência da CAIXA LOJA para o Itaú no F360.',
+  $('bdNota').textContent = { todos:'Cada crédito do banco aberto por loja. Clique no dia para ver os boletos.', csim:'A transferência da loja está conciliada com o extrato do banco no F360.', cnao:'Boletos creditados que ainda não estão conciliados no F360: sem lançamento ou com lançamento pendente de conciliar.', nao:'O dinheiro entrou no banco, mas não achei a transferência da CAIXA LOJA para o Itaú no F360.',
     conf:'Existe algo a confirmar antes de considerar certo; o motivo está em cada linha.', ok:'Boleto creditado e com transferência da CAIXA LOJA para o Itaú no F360.',
     aberto:'Boletos enviados por e-mail que ainda não apareceram em nenhum crédito do banco.', pedido:'Pedidos por e-mail dos últimos 12 dias sem boleto enviado depois. Confira o e-mail: a leitura do texto pode falhar.' }[BD.ver];
   $('bdCorpo').innerHTML = BD.ver==='aberto' ? bdAbertos(ab.filter(naLoja)) : BD.ver==='pedido' ? bdPedidos(pd.filter(naLoja)) : bdDias(dias, naLoja);
@@ -1855,12 +1863,12 @@ function renderBoletos(){
 function bdDias(dias, naLoja){
   const filtrado = BD.ver!=='todos' || BD.loja;
   const h = dias.slice().reverse().map(d => {
-    const ls = d.itens.filter(i=>naLoja(i) && (BD.ver==='todos' || i.s.k===BD.ver)), vaz = !d.fecha && !BD.loja && ['todos','conf'].includes(BD.ver);
+    const ls = d.itens.filter(i=>naLoja(i) && bdNoFiltro(i,BD.ver)), vaz = !d.fecha && !BD.loja && ['todos','conf','cnao'].includes(BD.ver);
     if (!ls.length && !vaz) return '';
     const cont = ['nao','conf','ok'].map(k=>[k,d.itens.filter(i=>i.s.k===k).length]).filter(x=>x[1]);
     return `<details class="bd-dia" ${filtrado||d.itens.some(i=>i.s.k!=='ok')&&d===dias[dias.length-1]?'open':''}><summary><span class="d">${bdData(d.data)} · ${SEM[new Date(d.data+'T12:00').getDay()]}</span><span class="v">${brl(d.valor)}</span><span class="h">${esc(bdNome(d.conta))} · ${esc(d.hist)}</span>
-      <span class="r">${d.fecha?cont.map(([k,n])=>`<span class="st ${BD_ST[k][1]}">${n} ${{nao:n>1?'não lançados':'não lançado',conf:'para conferir',ok:n>1?'lançados':'lançado'}[k]}</span>`).join(''):'<span class="st aviso">Não identificado</span>'}</span></summary>
-      ${d.fecha?`<div class="tabfat"><table class="bd-t"><thead><tr><th class="loja">Loja</th><th class="num">Valor</th><th>Situação</th><th>Boleto</th><th>Enviado</th><th>Observação</th></tr></thead><tbody>${ls.map(i=>`<tr><td class="loja"><b>${esc(i.loja)}</b></td><td class="num">${brl(i.valor)}</td><td>${bdSelo(i.s.k)}</td><td data-l="Boleto">${i.nn?`nº ${i.nn}`:'não achado'}</td><td data-l="${i.estimado==='lancamento'?'Lançamento':'Enviado'}">${bdData(i.env)}</td><td class="ob">${i.s.m}</td></tr>`).join('')}</tbody></table></div>`
+      <span class="r"><span class="st ${d.conciliado?'emitida':'erro'}">${d.conciliado?'Crédito conciliado':'Crédito não conciliado'}</span>${d.fecha?cont.map(([k,n])=>`<span class="st ${BD_ST[k][1]}">${n} ${{nao:n>1?'não lançados':'não lançado',conf:'para conferir',ok:n>1?'lançados':'lançado'}[k]}</span>`).join(''):'<span class="st aviso">Não identificado</span>'}</span></summary>
+      ${d.fecha?`<div class="tabfat"><table class="bd-t"><thead><tr><th class="loja">Loja</th><th class="num">Valor</th><th>Conciliação</th><th>Lançamento</th><th>Boleto</th><th>Enviado</th><th>Observação</th></tr></thead><tbody>${ls.map(i=>`<tr><td class="loja"><b>${esc(i.loja)}</b></td><td class="num">${brl(i.valor)}</td><td>${bdConc(i)}</td><td>${bdSelo(i.s.k)}</td><td data-l="Boleto">${i.nn?`nº ${i.nn}`:'não achado'}</td><td data-l="${i.estimado==='lancamento'?'Lançamento':'Enviado'}">${bdData(i.env)}</td><td class="ob">${i.s.m}</td></tr>`).join('')}</tbody></table></div>`
         :'<p class="n">Nenhuma combinação dos boletos encontrados no e-mail dá este valor. Pode haver boleto feito fora do e-mail.</p>'}</details>`; }).join('');
   return h || '<div class="vazio">Nada aqui neste mês.</div>';
 }
