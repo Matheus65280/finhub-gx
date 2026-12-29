@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-29T14:05:51-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-29T14:36:12-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1793,13 +1793,16 @@ const bdNome = c => ((BD.d.contas||{})[c]||{}).nome || c;
 const bdSoma = l => l.reduce((s,x)=>s+x.valor,0);
 /* Situação de cada boleto na tela: lançado, não lançado ou conferir, sempre com o motivo escrito */
 function bdSit(i){
-  const l = i.lanc || [], tot = l.reduce((s,x)=>s+x.valor,0), m = [];
+  const l = i.lanc || [], tot = l.reduce((s,x)=>s+x.valor,0), m = [], outras = [...new Set(l.map(x=>x.loja).filter(x=>x && x!==i.loja))];
   let k = i.st === 'ok' ? 'ok' : i.st === 'nao' ? 'nao' : 'conf';
   if (i.st === 'dif') m.push(`Lançado com outro valor: ${brl(tot)}${i.junto>1?` para ${i.junto} boletos juntos`:''}.`);
   if (i.st === 'conta') m.push(`Lançado em outra conta: ${esc(l[0].destino)}.`);
+  if (i.st === 'loja') m.push(`Há um lançamento igual em ${bdData(l[0].data)} na caixa da ${esc(outras.join(', '))}: confirme se é a venda de outra loja (Prateleira/Vitrine).`);
   if (i.st === 'data') m.push(`Lançado com data ${bdData(l[0].data)}, longe do crédito.`);
-  if (i.st === 'ok') m.push(l.length>1 || i.junto>1 ? `${l.length} lançamento${l.length>1?'s':''} somando ${brl(tot)}${i.junto>1?`, para ${i.junto} boletos da loja`:''}.` : `Lançado em ${bdData(l[0].data)} (caixa de ${bdData(l[0].dataCaixa)}).`);
-  if (i.estimado) { if (k === 'ok') k = 'conf'; m.push(i.estimado === 'pedido' ? 'Boleto não encontrado no e-mail: loja deduzida pelo pedido dela.' : 'Boleto não encontrado no e-mail: loja deduzida pelo lançamento no F360.'); }
+  if (i.st === 'ok') m.push(l.length>1 || i.junto>1 ? `${l.length} lançamento${l.length>1?'s':''} somando ${brl(tot)}${i.junto>1?`, para ${i.junto} boletos da loja`:''}.` : `Lançado em ${bdData(l[0].data)}${l[0].dataCaixa?` (caixa de ${bdData(l[0].dataCaixa)})`:''}.`);
+  if (i.st === 'ok' && outras.length) m.push(`Lançado na caixa da ${esc(outras.join(', '))}, ligado pela conciliação do F360.`);
+  if (i.estimado && i.conc && i.certo) m.push('Conciliado no F360; o boleto não está nos e-mails lidos.');
+  else if (i.estimado) { if (k === 'ok') k = 'conf'; m.push(i.estimado === 'pedido' ? 'Boleto não encontrado no e-mail: loja deduzida pelo pedido dela.' : 'Boleto não encontrado no e-mail: loja deduzida pelo lançamento no F360.'); }
   else if (!i.certo) { if (k === 'ok') k = 'conf'; m.push('Mais de uma combinação de boletos dá este total: confirme com o comprovante da loja.'); }
   if (!i.conc && l.length) m.push(l.some(x=>x.conc) ? 'Só parte dos lançamentos está conciliada no F360.' : 'O lançamento existe, mas ainda não foi conciliado no F360.');
   if (i.comp) m.push(`Comprovante no e-mail em ${bdData(i.comp)}.`);
@@ -1839,7 +1842,7 @@ function renderBoletos(){
   $('bdConta').querySelectorAll('button').forEach(b=>b.onclick=()=>{ BD.conta=b.dataset.c; renderBoletos(); $('bdConta').querySelector('[aria-pressed="true"]').focus({preventScroll:true}); });
   const ate = Object.values(D.extratoAte||{}).sort()[0];
   $('bdAtual').innerHTML = `Extrato no F360 até <b>${bdData(ate)}</b><br>E-mails lidos em <b>${bdHora(D.emailsEm)}</b><br>Lançamentos e conciliação lidos em <b>${bdHora(D.transfEm)}</b>`;
-  $('bdAviso').textContent = (D.avisos||[]).join(' ');
+  $('bdAviso').textContent = [...(D.avisos||[]), ...(D.contaTrocada||[]).map(l=>`Conta errada no F360: ${l.loja}, ${brl(l.valor)}, crédito de ${bdData(l.data)}, lançado em ${l.destino.trim()}; o certo é ${bdNome(l.certa)}.`)].join(' ');
   const naConta = x => BD.conta==='T' || x.conta===BD.conta, naLoja = x => !BD.loja || x.loja===BD.loja;
   const dias = D.dias.filter(d=>naConta(d) && d.data.startsWith(BD.mes)), its = dias.flatMap(d=>d.itens), por = k => its.filter(i=>bdNoFiltro(i,k)), semLanc = its.filter(i=>!i.conc && !(i.lanc||[]).length).length;
   const ab = D.abertos.filter(naConta), pd = D.pedidos.filter(naConta), semLoja = dias.filter(d=>!d.fecha);
