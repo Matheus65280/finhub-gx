@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-29T15:24:54-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-29T15:33:55-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1812,15 +1812,20 @@ function bdSit(i){
 }
 const bdNoFiltro = (i,k) => k==='todos' || (k==='csim' ? i.conc : k==='cnao' ? !i.conc : i.s.k===k);
 async function bdLer(){
-  const r = await fetch(`dados/boletos/situacao.json?_=${Date.now()}`, {cache:'no-store'}); if (!r.ok) throw new Error('sem dados');
-  BD.d = await r.json(); BD.d.dias.forEach(d => d.itens.forEach(i => i.s = bdSit(i)));
+  let r, erro;                    // o computador do escritório pode demorar ou falhar por instantes: tenta 4 vezes antes de desistir
+  for (const espera of [0, 2000, 5000, 10000]) {
+    if (espera) await new Promise(ok => setTimeout(ok, espera));
+    try { r = await fetch(`dados/boletos/situacao.json?_=${Date.now()}`, {cache:'no-store'}); if (!r.ok) throw new Error('sem dados'); r = await r.json(); erro = null; break; } catch(e) { erro = e; }
+  }
+  if (erro) throw erro;
+  BD.d = r; BD.d.dias.forEach(d => d.itens.forEach(i => i.s = bdSit(i)));
 }
 const bdAndamento = async () => { try { const r = await fetch(`dados/boletos/andamento.json?_=${Date.now()}`, {cache:'no-store'}); return r.ok ? await r.json() : {}; } catch(e) { return {}; } };
 async function abrirBoletos(){
   show('screenBoletos'); window.scrollTo(0,0);
   $('bdAtualizar').onclick = bdAtualizar; $('bdAtualizar').hidden = ONLINE && !olTudo();
   if (!BD.d) $('bdCorpo').innerHTML = '<div class="vazio">Carregando os boletos…</div>';
-  try { await bdLer(); } catch(e) { if (!BD.d) { $('bdCorpo').innerHTML = '<div class="vazio">Não consegui carregar os boletos. Atualize a página e tente de novo.</div>'; return; } }
+  try { await bdLer(); } catch(e) { if (!BD.d) { $('bdCorpo').innerHTML = '<div class="vazio">O computador do escritório está demorando para responder. Vou tentar de novo sozinho em 20 segundos.</div>'; clearTimeout(BD.timer); BD.timer = setTimeout(()=>{ if ($('screenBoletos').classList.contains('active')) abrirBoletos(); }, 20000); return; } }
   renderBoletos(); bdAcompanhar();
 }
 async function bdAtualizar(){
