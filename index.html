@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-29T17:37:22-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-29T18:10:47-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1899,7 +1899,7 @@ function bdPrateleira(l){
     if (v.erro) o.unshift(v.erro[0].toUpperCase()+v.erro.slice(1));
     if (v.direto) o.push('Depositada direto pela loja que faturou, sem transferência');
     if (f) o.push(`${v.status} no HAASS`);
-    else { if (!v.ajuste) o.push('Não achei esta venda como dinheiro no F360'); if (!v.dep) o.push(`Não achei depósito deste valor da ${v.pagou}; pode ter ido junto com outro`); }
+    else { if (!v.ajuste) o.push('No F360 esta venda ainda não está em Dinheiro'); if (!v.dep) o.push(`Não achei depósito deste valor da ${v.pagou}; pode ter ido junto com outro`); }
     return `<tr><td class="loja"><b>${bdData(v.data)}</b><small class="bd-sm">pedido ${esc(v.pedido)}</small></td><td class="num">${brl(v.valor)}</td><td><span class="st ${BD_PT[v.st][1]}">${BD_PT[v.st][0]}</span></td><td data-l="Faturou → recebeu">${esc(v.fatura||'?')} → ${esc(v.pagou||'?')}</td>
       <td data-l="Dinheiro no F360">${v.ajuste?sim('Sim',`nº ${esc(v.ajuste.num||'–')}`):f?cancel:`${falta('Não está em Dinheiro')}<small class="bd-sm">no F360 ainda está em outra forma de pagamento</small>`}</td><td data-l="Transferida">${v.transf?`<span class="st ${v.erro?'erro':'emitida'}">${v.erro?'Com erro':'Sim'}</span><small class="bd-sm">${bdCaixa(v.transf.origem)} → ${bdCaixa(v.transf.destino)}, ${bdData(v.transf.data)}</small>`:f?tr:v.direto?`<span class="bd-na">não precisa</span><small class="bd-sm">a ${esc(v.fatura)}, que vendeu, depositou direto</small>`:falta('Não')}</td>
       <td data-l="Depositada">${v.dep?sim('Sim',`${bdCaixa(v.dep.origem)}, ${bdData(v.dep.data)}`):f?tr:falta('Não achado')}</td><td data-l="No banco">${v.dep?(v.dep.conc?'<span class="st emitida">Conciliado</span>':v.dep.entrou?'<span class="st aviso">Entrou, falta conciliar</span>':'<span class="st aviso">Ainda não achado</span>'):tr}</td><td class="ob">${o.length?esc(o.map(s=>s[0].toUpperCase()+s.slice(1)).join('. ')+'.'):''}</td></tr>`; }).join('')}</tbody></table></div>`;
