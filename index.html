@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-29T14:46:26-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-29T14:58:33-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1843,7 +1843,7 @@ function renderBoletos(){
   $('bdConta').querySelectorAll('button').forEach(b=>b.onclick=()=>{ BD.conta=b.dataset.c; renderBoletos(); $('bdConta').querySelector('[aria-pressed="true"]').focus({preventScroll:true}); });
   const ate = Object.values(D.extratoAte||{}).sort()[0];
   $('bdAtual').innerHTML = `Extrato no F360 até <b>${bdData(ate)}</b><br>E-mails lidos em <b>${bdHora(D.emailsEm)}</b><br>Lançamentos e conciliação lidos em <b>${bdHora(D.transfEm)}</b>`;
-  $('bdAviso').textContent = [...(D.avisos||[]), ...(D.contaTrocada||[]).map(l=>`Conta errada no F360: ${l.loja}, ${brl(l.valor)}, crédito de ${bdData(l.data)}, lançado em ${l.destino.trim()}; o certo é ${bdNome(l.certa)}.`)].join(' ');
+  $('bdAviso').textContent = (D.avisos||[]).join(' ');
   const naConta = x => BD.conta==='T' || x.conta===BD.conta, naLoja = x => !BD.loja || x.loja===BD.loja;
   const dias = D.dias.filter(d=>naConta(d) && d.data.startsWith(BD.mes)), its = dias.flatMap(d=>d.itens), por = k => its.filter(i=>bdNoFiltro(i,k)), semLanc = its.filter(i=>!i.conc && !(i.lanc||[]).length).length;
   const ab = D.abertos.filter(naConta), pd = D.pedidos.filter(naConta), semLoja = dias.filter(d=>!d.fecha);
