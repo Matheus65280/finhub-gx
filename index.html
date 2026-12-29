@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-29T14:36:12-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-29T14:46:26-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1797,13 +1797,14 @@ function bdSit(i){
   let k = i.st === 'ok' ? 'ok' : i.st === 'nao' ? 'nao' : 'conf';
   if (i.st === 'dif') m.push(`Lançado com outro valor: ${brl(tot)}${i.junto>1?` para ${i.junto} boletos juntos`:''}.`);
   if (i.st === 'conta') m.push(`Lançado em outra conta: ${esc(l[0].destino)}.`);
+  if (i.st === 'nao') m.push(i.igual ? `Sem lançamento neste dia, mas há um igual da loja em ${bdData(i.igual.data)} para ${esc(i.igual.destino.trim())}.` : `Procurei na caixa da ${esc(i.loja)} no F360: não há lançamento deste valor.${i.ultimo?` O último depósito dela é de ${brl(i.ultimo.valor)}, em ${bdData(i.ultimo.data)}.`:''}`);
   if (i.st === 'loja') m.push(`Há um lançamento igual em ${bdData(l[0].data)} na caixa da ${esc(outras.join(', '))}: confirme se é a venda de outra loja (Prateleira/Vitrine).`);
   if (i.st === 'data') m.push(`Lançado com data ${bdData(l[0].data)}, longe do crédito.`);
   if (i.st === 'ok') m.push(l.length>1 || i.junto>1 ? `${l.length} lançamento${l.length>1?'s':''} somando ${brl(tot)}${i.junto>1?`, para ${i.junto} boletos da loja`:''}.` : `Lançado em ${bdData(l[0].data)}${l[0].dataCaixa?` (caixa de ${bdData(l[0].dataCaixa)})`:''}.`);
   if (i.st === 'ok' && outras.length) m.push(`Lançado na caixa da ${esc(outras.join(', '))}, ligado pela conciliação do F360.`);
   if (i.estimado && i.conc && i.certo) m.push('Conciliado no F360; o boleto não está nos e-mails lidos.');
   else if (i.estimado) { if (k === 'ok') k = 'conf'; m.push(i.estimado === 'pedido' ? 'Boleto não encontrado no e-mail: loja deduzida pelo pedido dela.' : 'Boleto não encontrado no e-mail: loja deduzida pelo lançamento no F360.'); }
-  else if (!i.certo) { if (k === 'ok') k = 'conf'; m.push('Mais de uma combinação de boletos dá este total: confirme com o comprovante da loja.'); }
+  else if (!i.certo) { if (k === 'ok') k = 'conf'; m.push('Outra combinação de boletos também daria este total; esta é a mais provável.'); }
   if (!i.conc && l.length) m.push(l.some(x=>x.conc) ? 'Só parte dos lançamentos está conciliada no F360.' : 'O lançamento existe, mas ainda não foi conciliado no F360.');
   if (i.comp) m.push(`Comprovante no e-mail em ${bdData(i.comp)}.`);
   return { k, m:m.join(' ') };
