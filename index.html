@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-29T20:36:15-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-29T21:26:18-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1873,7 +1873,7 @@ function renderBoletos(){
     aberto:'Boletos enviados por e-mail que ainda não apareceram em nenhum crédito do banco.', pedido:'Pedidos por e-mail dos últimos 12 dias sem boleto enviado depois. Confira o e-mail: a leitura do texto pode falhar.',
     prat:`Vendas da Prateleira Infinita que o cliente pagou em dinheiro em outra loja (HAASS até ${bdData(D.prateleiraAte)}). O caminho certo: vira dinheiro no F360, é transferida da loja que faturou para a que recebeu, e a que recebeu deposita no banco. O mês é o da venda.`,
     estr:'Depósitos e transferências lançados no F360 que não fecham com o banco nem com uma venda. O motivo está em cada linha; nada é alterado por aqui.' }[BD.ver];
-  $('bdCorpo').innerHTML = BD.ver==='aberto' ? bdAbertos(ab.filter(naLoja)) : BD.ver==='pedido' ? bdPedidos(pd.filter(naLoja)) : BD.ver==='prat' ? bdPrateleira(ptTodas.filter(v=>!BD.loja || [v.fatura,v.pagou].includes(BD.loja))) : BD.ver==='estr' ? bdEstranhos(es.filter(naLoja)) : bdDias(dias, naLoja);
+  $('bdCorpo').innerHTML = BD.ver==='aberto' ? bdAbertos(ab.filter(naLoja)) + bdJustificados((D.justificados||[]).filter(naConta).filter(naLoja)) : BD.ver==='pedido' ? bdPedidos(pd.filter(naLoja)) : BD.ver==='prat' ? bdPrateleira(ptTodas.filter(v=>!BD.loja || [v.fatura,v.pagou].includes(BD.loja))) : BD.ver==='estr' ? bdEstranhos(es.filter(naLoja)) : bdDias(dias, naLoja);
   if (foco && $(foco) && foco.startsWith('bd')) $(foco).focus({preventScroll:true});
 }
 function bdDias(dias, naLoja){
@@ -1888,6 +1888,8 @@ function bdDias(dias, naLoja){
         :'<p class="n">Nenhuma combinação dos boletos encontrados no e-mail dá este valor. Pode haver boleto feito fora do e-mail.</p>'}</details>`; }).join('');
   return h || '<div class="vazio">Nada aqui neste mês.</div>';
 }
+/* Boletos que a loja justificou por e-mail (venceu, valor errado, pediu outro): fora da lista, só para consulta */
+const bdJustificados = l => l.length ? `<details class="bd-dia"><summary><span class="d">Retirados da lista: ${l.length} ${l.length>1?'boletos justificados':'boleto justificado'}</span><span class="v">${brl(bdSoma(l))}</span><span class="h">Refeitos ou cancelados; não serão pagos</span></summary><div class="tabfat"><table class="bd-t"><thead><tr><th class="loja">Loja</th><th class="num">Valor</th><th>Boleto</th><th>Enviado</th><th>Motivo</th></tr></thead><tbody>${l.map(b=>`<tr><td class="loja"><b>${esc(b.loja)}</b></td><td class="num">${brl(b.valor)}</td><td data-l="Boleto">nº ${b.nn}</td><td data-l="Enviado">${bdData(b.env)}</td><td class="ob">${esc(b.just)}</td></tr>`).join('')}</tbody></table></div></details>` : '';
 const bdAbertos = l => l.length ? `<div class="tabfat bd-lista"><table class="bd-t"><thead><tr><th class="loja">Loja</th><th class="num">Valor</th><th>Situação</th><th>Boleto</th><th>Conta</th><th>Enviado</th><th>Vencimento</th><th>Observação</th></tr></thead><tbody>${l.map(b=>`<tr><td class="loja"><b>${esc(b.loja)}</b></td><td class="num">${brl(b.valor)}</td><td>${b.vencido?'<span class="st aviso">Vencido</span>':'<span class="st emitida">No prazo</span>'}</td><td data-l="Boleto">nº ${b.nn}</td><td data-l="Conta">${esc(bdNome(b.conta))}</td><td data-l="Enviado">${bdData(b.env)}</td><td data-l="Vencimento">${bdData(b.venc)}</td><td class="ob">${[b.troca?'Substituído por outro boleto no mesmo dia.':'', b.comp?`A loja mandou anexo ou comprovante em ${bdData(b.comp)}: o crédito ainda não apareceu.`:''].filter(Boolean).join(' ')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="vazio">Nenhum boleto em aberto.</div>';
 const bdPedidos = l => l.length ? `<div class="tabfat bd-lista"><table class="bd-t"><thead><tr><th class="loja">Loja</th><th class="num">Valor pedido</th><th>Conta</th><th>Pedido em</th><th>Assunto</th><th>Dias de caixa</th></tr></thead><tbody>${l.map(p=>`<tr><td class="loja"><b>${esc(p.loja)}</b></td><td class="num">${brl(p.total)}</td><td data-l="Conta">${esc(bdNome(p.conta))}</td><td data-l="Pedido em">${bdHora(p.quando)}</td><td data-l="Assunto">${esc(p.assunto||'sem assunto')}</td><td class="ob">${p.dias.map(([d,v])=>`${d}: ${brl(v)}`).join(' · ')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="vazio">Nenhuma loja esperando boleto.</div>';
 /* Prateleira em dinheiro: caminho do dinheiro de cada venda (servidor/prateleira.py) */
