@@ -17,3 +17,4 @@
 .tf-i input:focus-visible,.tf-nova input:focus-visible,.tf-abas .btn:focus-visible,.tf-i .btn:focus-visible{outline:2px solid var(--gx-primary);outline-offset:2px}
 .tile .tf-n{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--gx-primary-text)}
 @media (max-width:767px){.tf-i{flex-wrap:wrap;padding:12px}.tf-i .c{flex:1 1 calc(100% - 40px)}.tf-i .btn{margin-left:34px;min-height:44px}.tf-nova .btn{width:100%}.tf-nova .d{flex:1 1 100%}}
+:root[data-theme="dark"] .tf-i .p,:root[data-theme="dark"] #screenTarefas .rt-aviso{color:#FBBF24}
