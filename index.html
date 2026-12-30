@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-29T22:46:14-03:00";</script>
+<script>window.FINHUB_ONLINE=true;window.FINHUB_PUBLICADO="2026-12-30T13:56:37-03:00";</script>
 <script>try{if(localStorage.getItem('finhub-tema')==='escuro')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -869,6 +869,8 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
 <script src="assets/epocas.js?v=5" defer></script>
 <link rel="stylesheet" href="assets/boletim.css?v=3">
 <script src="assets/boletim.js?v=3" defer></script>
+<link rel="stylesheet" href="assets/tarefas.css?v=1">
+<script src="assets/tarefas.js?v=1" defer></script>
 <script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
 </head>
 <body>
@@ -926,6 +928,19 @@ dialog.ol-dlg.portao::backdrop{background:var(--gx-bg)}
     <h2 class="sec" id="rtTit"></h2>
     <p class="rt-nota" id="rtNota"></p>
     <div class="tabfat rt-tab" id="rtTabela"></div>
+  </section>
+
+  <section class="screen" id="screenTarefas">
+    <button class="voltar" type="button" onclick="irInicio()">‹ Voltar aos módulos</button>
+    <h1>Minhas tarefas</h1>
+    <p class="sub">Checklist montado com os seus e-mails. O que você já respondeu é marcado sozinho; o resto, marque quando fizer. Nada é enviado, movido nem apagado no Outlook.</p>
+    <div class="barra"><div><button class="btn" type="button" id="tfLer">Ler e-mails agora</button></div><div class="atual" id="tfAtual"></div></div>
+    <p class="rt-aviso" id="tfAviso" role="status"></p>
+    <form class="tf-nova" id="tfForm"><div class="t"><label for="tfTexto">Anotar outra tarefa</label><input id="tfTexto" maxlength="300" autocomplete="off"></div>
+      <div class="d"><label for="tfVenc">Prazo (opcional)</label><input id="tfVenc" type="date"></div><button class="btn" type="submit">Adicionar</button></form>
+    <p class="rt-aviso" id="tfErro" role="alert"></p>
+    <div class="tf-abas" id="tfAbas" role="group" aria-label="Quais tarefas mostrar"></div>
+    <div id="tfCorpo"></div>
   </section>
 
   <section class="screen" id="screenBoletos">
@@ -1435,6 +1450,7 @@ const USERS = ["VIVIAN","MATHEUS","BRUNO","LEANDRO","LEONARDO XAMBRE","JUNIOR XA
 
 // Para liberar um módulo: troque locked:true por locked:false.
 const MODULES = [
+  { id:"minhas-tarefas",       title:"Minhas tarefas",        locked:false, soMatheus:true, icon:"check", abrir:()=>abrirTarefas() },
   { id:"gnre-diaria",          title:"GNRE diária",           locked:false, soLocal:true, icon:"doc", abrir:()=>abrirGnreDiaria() },
   { id:"gnre-es",              title:"Gerar GNRE ES",         locked:false, icon:"doc", abrir:()=>abrirGnreEs() },
   { id:"dare-sp",              title:"Gerar DARE-SP (GNRE)",  locked:false, icon:"doc", abrir:()=>abrirDareSp() },
@@ -1450,6 +1466,7 @@ const MODULES = [
 ];
 
 const ICONS = {
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11M10 12h11M10 18h11"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>',
   doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>',
   building:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h1M14 10h1M9 14h1M14 14h1M10 21v-3h4v3"/></svg>',
   swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4"/><path d="M20 16H6l4 4"/></svg>',
@@ -1473,7 +1490,7 @@ function setUser(u){ try{ u ? localStorage.setItem("finhub-usuario",u) : localSt
 /* Telas */
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); navAnotar(id); }
 /* Botão "voltar" do navegador (23/12/2026, pedido do usuário): cada tela vira um passo do histórico, pelo endereço (#modulo). */
-const NAV_TELAS = { screenModules:()=>'', screenFaturamento:()=>'faturamento', screenRateio:()=>'rateio', screenBoletos:()=>'boletos', screenLoja:()=>'loja-'+encodeURIComponent(FAT.loja),
+const NAV_TELAS = { screenModules:()=>'', screenFaturamento:()=>'faturamento', screenRateio:()=>'rateio', screenBoletos:()=>'boletos', screenTarefas:()=>'tarefas', screenLoja:()=>'loja-'+encodeURIComponent(FAT.loja),
   screenProrrog:()=>'prorrogacao', screenAluguel:()=>'aluguel', screenAluguelLoja:()=>'aluguel-loja-'+encodeURIComponent(AL.loja), screenGnreEs:()=>'gnre-es',
   screenDareSp:()=>'dare-sp', screenNotasSp:()=>'notas-sp', screenEncontro:()=>'encontro', screenAutom:()=>'automacoes', screenGnre:()=>'gnre-diaria', screenConfF360:()=>'f360' };
 let navPronto = false;   // só depois de abrir o endereço inicial
@@ -1495,6 +1512,7 @@ function renderModules(){
     </button>`; }).join('');
   $('modules').querySelectorAll('.tile:not(.locked)').forEach(b=>b.onclick=()=>{ const m=MODULES.find(x=>x.id===b.dataset.id); m.abrir&&m.abrir(); });
   auBadge();
+  if (typeof tfCartao === 'function') tfCartao();
   if (window.FESTAS) FESTAS.faixa();
   if (typeof nsMarcarCard === 'function') nsMarcarCard();
 }
@@ -3592,7 +3610,7 @@ irInicio();
 
 // Painel FinHub da área de trabalho (servidor/painel_desktop.py): abre um módulo pelo endereço
 // (#faturamento, #f360, #automacoes, #encontro, #gnre-es, #aluguel, #gnre-diaria; #status-sefaz abre a GNRE diária) ou por aviso do painel. Só navegação.
-const PAINEL_MODULOS = { faturamento:()=>abrirFaturamento(), rateio:()=>abrirRateio(), boletos:()=>abrirBoletos(), f360:()=>abrirConfF360(), automacoes:()=>abrirAutomacoes(),
+const PAINEL_MODULOS = { faturamento:()=>abrirFaturamento(), rateio:()=>abrirRateio(), boletos:()=>abrirBoletos(), tarefas:()=>abrirTarefas(), f360:()=>abrirConfF360(), automacoes:()=>abrirAutomacoes(),
   encontro:()=>abrirEncontro(), 'gnre-es':()=>abrirGnreEs(), aluguel:()=>abrirAluguel(), 'status-sefaz':()=>abrirGnreDiaria(), 'gnre-diaria':()=>abrirGnreDiaria(),
   prorrogacao:()=>abrirProrrogacao(), 'dare-sp':()=>abrirDareSp(), 'notas-sp':()=>abrirNotasForaSp() };
 function abrirPeloEndereco(){
